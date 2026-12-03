@@ -87,7 +87,7 @@
       "renkler": ["#4CB035", "#3BA3E6"],
       "magaza": [
         { "ad": "App Store", "url": "https://apps.apple.com/tr/app/sheep-station/id6835718588", "durum": "Yayında" },
-        { "ad": "Google Play", "durum": "Kapalı test" }
+        { "ad": "Google Play", "url": "https://play.google.com/store/apps/details?id=com.bescript.surucobani", "durum": "Yayında" }
       ]
     }
   ]
