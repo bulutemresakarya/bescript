@@ -64,7 +64,8 @@ h3 { font-size: 15px; margin: 0 0 8px; }
 .uyg-bas .baglar { margin-top: 8px; }
 /* içerik kartı */
 .icerik { display: grid; grid-template-columns: 260px 1fr; gap: 18px; padding: 16px; margin-top: 14px; }
-@media (max-width: 760px) { .icerik { grid-template-columns: 1fr; } }
+.icerik > div { min-width: 0; }
+@media (max-width: 760px) { .icerik { grid-template-columns: 1fr; } .medya { max-width: 260px; width: 100%; margin: 0 auto; } }
 .medya video, .medya iframe { width: 100%; aspect-ratio: 9 / 16; border-radius: 12px; background: #000; border: 0; display: block; }
 .medya .indirler { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .medya .indirler .dugme { justify-content: center; }
@@ -74,7 +75,7 @@ h3 { font-size: 15px; margin: 0 0 8px; }
 .metin-kutu { border: 1px solid var(--cizgi); border-radius: 11px; padding: 10px 12px; margin-top: 10px; }
 .metin-kutu .ust-s { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .metin-kutu .etiket { font-weight: 600; font-size: 13.5px; display: flex; gap: 6px; align-items: center; }
-.metin-kutu pre { margin: 0; white-space: pre-wrap; word-break: break-word; font: 14px/1.45 var(--font); color: var(--yazi); }
+.metin-kutu pre, details.platform pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font); font-size: 14px; line-height: 1.45; color: var(--yazi); }
 .metin-kutu .alan + .alan { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--cizgi); }
 .alan-ad { font-size: 12px; color: var(--soluk); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
 details.platform { border: 1px solid var(--cizgi); border-radius: 11px; margin-top: 10px; }
@@ -112,7 +113,8 @@ td.sayi, th.sayi { text-align: right; font-variant-numeric: tabular-nums; }
 <script>
 /* Sosyal medya paneli. Kaynak: C:/Projects/sosyal-medya/panel (TASARIM.md). Bu dosya bescript
    deposuna kopyalanır; veri sosyal.185-23-17-229.sslip.io'daki parolalı API'den gelir. */
-const API = 'https://sosyal.185-23-17-229.sslip.io';
+// yerel denemede (localhost) ?api=http://127.0.0.1:8097 ile başka API seçilebilir; canlıda hep sabit adres
+const API = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('api')) || 'https://sosyal.185-23-17-229.sslip.io';
 const PLATFORM = {
   instagram: { ad: 'Instagram', renk: '#d62976', kisa: 'IG' },
   youtube: { ad: 'YouTube Shorts', renk: '#e00', kisa: 'YT' },
