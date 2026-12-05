@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BeScript · Uygulamalarımız</title>
+<meta name="description" content="BeScript Yazılım Çözümleri'nin App Store ve Google Play'deki uygulamaları: Koyun İstasyonu, Kelimece, Müezzin, Muhasebe Defterim ve daha fazlası.">
+<meta name="theme-color" content="#05070D">
+<link rel="canonical" href="https://bescript.com.tr/linkler/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="BeScript · Uygulamalarımız">
+<meta property="og:description" content="Oyunlar ve günlük hayat uygulamaları, App Store ve Google Play'de.">
+<meta property="og:image" content="https://bescript.com.tr/og-image.png?v=6">
+<meta property="og:url" content="https://bescript.com.tr/linkler/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500..800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#05070D; --kart:rgba(255,255,255,.045); --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.16);
+  --text:#ECEFF6; --soft:#B9C1D1; --muted:#8792A7; --brand:#0047FF; --brand-l:#5C86FF; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 15px/1.45 'IBM Plex Sans', system-ui, sans-serif; min-height: 100vh;
+  background: radial-gradient(120% 60% at 50% -10%, rgba(0,71,255,.28), transparent 60%), var(--bg); }
+main { max-width: 480px; margin: 0 auto; padding: calc(36px + env(safe-area-inset-top)) 18px 40px; }
+.bas { text-align: center; margin-bottom: 26px; }
+.bas img { width: 76px; height: 76px; border-radius: 22px; box-shadow: 0 10px 34px rgba(0,71,255,.45); }
+.bas h1 { font: 800 26px/1.1 'Archivo', system-ui, sans-serif; letter-spacing: -.01em; margin: 14px 0 6px; }
+.bas p { margin: 0; color: var(--soft); }
+h2 { font: 600 12px/1 'Archivo', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 26px 4px 10px; }
+.liste { display: grid; gap: 10px; }
+.kart { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 18px; background: var(--kart);
+  border: 1px solid var(--line); color: inherit; text-decoration: none; transition: border-color .2s, transform .15s, background .2s; }
+a.kart:hover { border-color: var(--line-2); background: rgba(255,255,255,.07); }
+a.kart:active { transform: scale(.985); }
+.kart img { width: 56px; height: 56px; border-radius: 14px; flex: none; background: #111827; }
+.yazi { flex: 1; min-width: 0; }
+.ad { font: 700 17px/1.2 'Archivo', system-ui, sans-serif; }
+.alt { display: block; color: var(--muted); font: 500 11px/1.3 'Archivo', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
+.bilgi { color: var(--soft); font-size: 13.5px; margin-top: 2px; }
+.indir { flex: none; font: 700 14px/1 'Archivo', system-ui, sans-serif; color: #fff; background: var(--brand);
+  padding: 10px 14px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,71,255,.4); }
+.magazalar { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.magazalar a { font: 600 12px/1 'Archivo', system-ui, sans-serif; color: var(--text); text-decoration: none;
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 10px; }
+.magazalar a:hover { border-color: var(--brand-l); }
+.magazalar span { font: 500 12px/1 'Archivo', system-ui, sans-serif; color: var(--muted); padding: 7px 4px; }
+.alt-bag { display: grid; gap: 10px; margin-top: 26px; }
+.alt-bag a { display: block; text-align: center; padding: 14px; border-radius: 16px; border: 1px solid var(--line-2);
+  color: var(--text); text-decoration: none; font: 600 15px/1 'Archivo', system-ui, sans-serif; }
+.alt-bag a:hover { border-color: var(--brand-l); }
+footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bas">
+    <img src="/assets/logo/brand-512.png" alt="BeScript">
+    <h1>BeScript</h1>
+    <p>Oyunlar ve günlük hayat uygulamaları</p>
+  </div>
+
+  <h2>Uygulamalarımız</h2>
+  <div class="liste" id="liste">
+    <noscript><a class="kart" href="/#uygulamalar"><span class="yazi"><span class="ad">Uygulamaların hepsi sitemizde</span></span></a></noscript>
+  </div>
+
+  <div class="alt-bag">
+    <a href="/?utm_source=linkler">bescript.com.tr</a>
+    <a href="mailto:bescript.yazilim@gmail.com">İletişim · bescript.yazilim@gmail.com</a>
+  </div>
+  <footer>© BeScript Yazılım Çözümleri</footer>
+</main>
+<script>
+/* Liste sitenin telefon/uygulamalar.json dosyasından gelir (vitrindeki telefonla aynı kaynak).
+   Kendi akıllı indirme sayfası olan uygulamalar tek "İndir" düğmesiyle telefona uygun mağazaya gider.
+   ?k=tiktok gibi bir kaynak verilirse indirme bağlantılarına utm_source olarak eklenir. */
+(async () => {
+  const kaynak = (new URLSearchParams(location.search).get('k') || 'linkler').replace(/[^\w-]/g, '').slice(0, 30);
+  const AKILLI = {
+    'Koyun İstasyonu': 'https://surucobani.bescript.com.tr/indir',
+    'Kelimece': 'https://kelimece.bescript.com.tr/indir',
+    'Müezzin': 'https://muezzin.bescript.com.tr/indir',
+    'Muhasebe Defterim': 'https://muhasebedefterim.bescript.com.tr/indir',
+  };
+  // önce oyunlar ve herkese açık günlük uygulamalar, sonra iş uygulamaları; listede olmayanlar sona
+  const SIRA = ['Koyun İstasyonu', 'Kelimece', 'Müezzin', 'Muhasebe Defterim', 'Tırdaş', 'Тырдаш', 'Quadmate', 'Bocu Remote'];
+  const kac = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const liste = document.getElementById('liste');
+  try {
+    const j = await (await fetch('/telefon/uygulamalar.json', { cache: 'no-cache' })).json();
+    const uyg = (j.uygulamalar || j).slice().sort((a, b) => {
+      const i = (x) => { const n = SIRA.indexOf(x.ad); return n < 0 ? 99 : n; };
+      return i(a) - i(b);
+    });
+    liste.innerHTML = uyg.map((a) => {
+      const ikon = `<img src="/telefon/${kac(a.ikon)}" alt="" loading="lazy">`;
+      const bas = `<span class="yazi"><span class="ad">${kac(a.ad)}${a.alt ? `<span class="alt">${kac(a.alt)}</span>` : ''}</span><div class="bilgi">${kac(a.bilgi)}</div>`;
+      const akilli = AKILLI[a.ad];
+      if (akilli) return `<a class="kart" href="${akilli}?utm_source=${kaynak}">${ikon}${bas}</span><span class="indir">İndir</span></a>`;
+      const magaza = (a.magaza || []).map((m) => (m.url
+        ? `<a href="${kac(m.url)}" rel="noopener">${kac(m.ad)}</a>`
+        : `<span>${kac(m.ad)} · ${kac(m.durum || 'Yakında')}</span>`)).join('');
+      return `<div class="kart">${ikon}${bas}<div class="magazalar">${magaza}</div></span></div>`;
+    }).join('');
+  } catch (e) {
+    liste.innerHTML = '<a class="kart" href="/#uygulamalar"><span class="yazi"><span class="ad">Uygulamaların hepsi sitemizde</span></span></a>';
+  }
+})();
+</script>
+</body>
+</html>

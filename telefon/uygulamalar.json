@@ -83,7 +83,7 @@
       "etiket": "Koyun",
       "alt": "Çiftlik oyunu",
       "ikon": "koyun/ikon-hd.webp",
-      "bilgi": "Koyunları romörke bindir, traktörle ağıla taşı.",
+      "bilgi": "Çobanları doğru sırayla çıkar, koyunları renklerine göre topla.",
       "renkler": ["#4CB035", "#3BA3E6"],
       "magaza": [
         { "ad": "App Store", "url": "https://apps.apple.com/tr/app/sheep-station/id6835718588", "durum": "Yayında" },
