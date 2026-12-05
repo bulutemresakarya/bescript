@@ -38,14 +38,18 @@ a.kart:active { transform: scale(.985); }
 .yazi { flex: 1; min-width: 0; }
 .ad { font: 700 17px/1.2 'Archivo', system-ui, sans-serif; }
 .alt { display: block; color: var(--muted); font: 500 11px/1.3 'Archivo', system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; margin-top: 2px; }
-.bilgi { color: var(--soft); font-size: 13.5px; margin-top: 2px; }
-.indir { flex: none; font: 700 14px/1 'Archivo', system-ui, sans-serif; color: #fff; background: var(--brand);
-  padding: 10px 14px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,71,255,.4); }
-.magazalar { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-.magazalar a { font: 600 12px/1 'Archivo', system-ui, sans-serif; color: var(--text); text-decoration: none;
-  border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 10px; }
-.magazalar a:hover { border-color: var(--brand-l); }
-.magazalar span { font: 500 12px/1 'Archivo', system-ui, sans-serif; color: var(--muted); padding: 7px 4px; }
+.bilgi { display: block; color: var(--soft); font-size: 13.5px; margin-top: 2px; }
+.kart { flex-wrap: wrap; }
+/* resmî mağaza rozetleri: kişi neye dokunduğunu görsün. Play rozetinin görselinde kendi boşluğu var; App Store'la aynı boya getirilir */
+.magazalar { flex-basis: 100%; display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 4px; }
+.magazalar a, .magazalar span { display: block; line-height: 0; border-radius: 8px; transition: transform .15s, filter .2s; }
+.magazalar a:hover { filter: brightness(1.15); }
+.magazalar a:active { transform: scale(.96); }
+.magazalar .as { height: 40px; width: auto; }
+.magazalar .gp { height: 58px; width: auto; margin: -9px -8px; }
+.magazalar span { opacity: .55; }
+@media (max-width: 370px) { main { padding-left: 12px; padding-right: 12px; } .magazalar { gap: 8px; }
+  .magazalar .as { height: 33px; } .magazalar .gp { height: 48px; margin: -7.5px -6.5px; } }
 .alt-bag { display: grid; gap: 10px; margin-top: 26px; }
 .alt-bag a { display: block; text-align: center; padding: 14px; border-radius: 16px; border: 1px solid var(--line-2);
   color: var(--text); text-decoration: none; font: 600 15px/1 'Archivo', system-ui, sans-serif; }
@@ -73,36 +77,34 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
   <footer>© BeScript Yazılım Çözümleri</footer>
 </main>
 <script>
-/* Liste sitenin telefon/uygulamalar.json dosyasından gelir (vitrindeki telefonla aynı kaynak).
-   Kendi akıllı indirme sayfası olan uygulamalar tek "İndir" düğmesiyle telefona uygun mağazaya gider.
-   ?k=tiktok gibi bir kaynak verilirse indirme bağlantılarına utm_source olarak eklenir. */
+/* Yalnız BeScript'in kendi uygulamaları (müşteri uygulamaları burada yok; kullanıcı kararı, 5 Ara 2026).
+   Ad, ikon, açıklama ve mağaza adresleri sitenin telefon/uygulamalar.json dosyasından gelir.
+   Her uygulamada resmî App Store ve Google Play rozetleri doğrudan mağazaya gider; yayında olmayan mağaza
+   "Yakında" rozetiyle, bağlantısız. ?k=tiktok gibi kaynak Google Play'e referrer (utm_source) olarak geçer. */
 (async () => {
   const kaynak = (new URLSearchParams(location.search).get('k') || 'linkler').replace(/[^\w-]/g, '').slice(0, 30);
-  const AKILLI = {
-    'Koyun İstasyonu': 'https://surucobani.bescript.com.tr/indir',
-    'Kelimece': 'https://kelimece.bescript.com.tr/indir',
-    'Müezzin': 'https://muezzin.bescript.com.tr/indir',
-    'Muhasebe Defterim': 'https://muhasebedefterim.bescript.com.tr/indir',
-  };
-  // önce oyunlar ve herkese açık günlük uygulamalar, sonra iş uygulamaları; listede olmayanlar sona
-  const SIRA = ['Koyun İstasyonu', 'Kelimece', 'Müezzin', 'Muhasebe Defterim', 'Tırdaş', 'Тырдаш', 'Quadmate', 'Bocu Remote'];
+  const BESCRIPT = ['Koyun İstasyonu', 'Kelimece', 'Müezzin', 'Muhasebe Defterim']; // bu sırayla
   const kac = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const ROZET = {
+    'App Store': { sinif: 'as', src: '/assets/badge/app-store-tr.svg', yakinda: '/assets/badge/app-store-yakinda-tr.svg', alt: "App Store'dan İndirin" },
+    'Google Play': { sinif: 'gp', src: '/assets/badge/google-play-tr.png', yakinda: '/assets/badge/google-play-yakinda-tr.png', alt: "Google Play'den alın" },
+  };
+  const adres = (m) => (m.url.includes('play.google.com') ? m.url + (m.url.includes('?') ? '&' : '?') + 'referrer=' + encodeURIComponent('utm_source=' + kaynak) : m.url);
   const liste = document.getElementById('liste');
   try {
     const j = await (await fetch('/telefon/uygulamalar.json', { cache: 'no-cache' })).json();
-    const uyg = (j.uygulamalar || j).slice().sort((a, b) => {
-      const i = (x) => { const n = SIRA.indexOf(x.ad); return n < 0 ? 99 : n; };
-      return i(a) - i(b);
-    });
+    const uyg = BESCRIPT.map((ad) => (j.uygulamalar || j).find((a) => a.ad === ad)).filter(Boolean);
     liste.innerHTML = uyg.map((a) => {
-      const ikon = `<img src="/telefon/${kac(a.ikon)}" alt="" loading="lazy">`;
-      const bas = `<span class="yazi"><span class="ad">${kac(a.ad)}${a.alt ? `<span class="alt">${kac(a.alt)}</span>` : ''}</span><div class="bilgi">${kac(a.bilgi)}</div>`;
-      const akilli = AKILLI[a.ad];
-      if (akilli) return `<a class="kart" href="${akilli}?utm_source=${kaynak}">${ikon}${bas}</span><span class="indir">İndir</span></a>`;
-      const magaza = (a.magaza || []).map((m) => (m.url
-        ? `<a href="${kac(m.url)}" rel="noopener">${kac(m.ad)}</a>`
-        : `<span>${kac(m.ad)} · ${kac(m.durum || 'Yakında')}</span>`)).join('');
-      return `<div class="kart">${ikon}${bas}<div class="magazalar">${magaza}</div></span></div>`;
+      const rozetler = ['App Store', 'Google Play'].map((ad) => {
+        const m = (a.magaza || []).find((x) => x.ad === ad), r = ROZET[ad];
+        if (!m) return '';
+        return m.url
+          ? `<a href="${kac(adres(m))}" rel="noopener"><img class="${r.sinif}" src="${r.src}" alt="${a.ad} · ${r.alt}"></a>`
+          : `<span><img class="${r.sinif}" src="${r.yakinda}" alt="${ad}: ${kac(m.durum || 'Yakında')}"></span>`;
+      }).join('');
+      return `<div class="kart"><img src="/telefon/${kac(a.ikon)}" alt="" loading="lazy">
+        <span class="yazi"><span class="ad">${kac(a.ad)}${a.alt ? `<span class="alt">${kac(a.alt)}</span>` : ''}</span><span class="bilgi">${kac(a.bilgi)}</span></span>
+        <div class="magazalar">${rozetler}</div></div>`;
     }).join('');
   } catch (e) {
     liste.innerHTML = '<a class="kart" href="/#uygulamalar"><span class="yazi"><span class="ad">Uygulamaların hepsi sitemizde</span></span></a>';
