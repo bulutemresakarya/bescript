@@ -220,11 +220,10 @@ function genelCiz() {
 const DIL_AD = { tr: 'Türkçe', en: 'İngilizce' };
 const IS_DURUM = { bekliyor: 'Sırada', calisiyor: 'Üretiliyor…', bitti: 'Hazır', hata: 'Hata' };
 function uretCiz(u) {
-  if (u.durum === 'kilitli') return '';
   const benim = isler.filter((i) => i.uygulama === u.id).slice(-6).reverse();
   const kutu = u.uretici
     ? `<form class="satir-u" data-uret="${k(u.id)}">${(u.dil || ['tr']).map((d) => `<label><input type="checkbox" name="dil" value="${d}" checked> ${DIL_AD[d] || d}</label>`).join('')}<button class="dugme ana" type="submit">🎬 Video oluştur</button></form>
-       <div class="soluk k" style="margin-top:8px">Her seferinde farklı bir video ve yeni paylaşım metinleri üretilir (${{ 'koyun-istasyonu': 'farklı seviye', kelimece: 'farklı kelime', muezzin: 'farklı şehir ve kaza hesabı', 'muhasebe-defterim': 'farklı iş ve ücret' }[u.id] || 'farklı içerik'}). Bir video 1–3 dakika sürer; sayfadan çıksan da arkada devam eder.</div>`
+       <div class="soluk k" style="margin-top:8px">Her seferinde farklı bir video ve yeni paylaşım metinleri üretilir (${{ 'koyun-istasyonu': 'farklı seviye', kelimece: 'farklı kelime', muezzin: 'farklı şehir ve kaza hesabı', 'muhasebe-defterim': 'farklı iş ve ücret', 'sheep-tycoon': 'farklı harita, kostüm ve kanca' }[u.id] || 'farklı içerik'}). Bir video 1–6 dakika sürer; sayfadan çıksan da arkada devam eder.${u.durum === 'kilitli' ? ' Uygulama kilitli: video hazırlanır, kilit kalkana dek paylaşılmaz.' : ''}</div>`
     : '<div class="soluk">Bu uygulama için otomatik video henüz yok.</div>';
   return `<section class="kart uret"><h3>Yeni video</h3>${kutu}
     ${benim.length ? `<ul class="isler">${benim.map((i) => `<li><span class="cip ${i.durum === 'bitti' ? 'tamam' : i.durum}">${IS_DURUM[i.durum] || i.durum}</span> ${DIL_AD[i.dil] || i.dil} · <span class="soluk">${tarih(i.eklendi)}</span>${i.durum === 'bitti' ? ' · aşağıda listenin başında' : ''}${i.hata ? ` · <span style="color:var(--hata)">${k(i.hata)}</span>` : ''}
