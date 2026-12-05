@@ -254,7 +254,7 @@ function uygCiz(u) {
     ${u.icerikler.length ? u.icerikler.map((c) => icerikCiz(u, c)).join('') : '<div class="kart bos" style="margin-top:14px">Bu uygulama için içerik hazırlanıyor.</div>'}`;
 }
 function icerikCiz(u, c) {
-  const kilit = u.durum === 'kilitli';
+  const kilit = u.durum === 'kilitli' && !c.yakinda; // Yakında videosu kilitliyken de paylaşılabilir
   const a = c.adresler || {};
   const indirAd = (tur, uzanti) => `${u.id}-${c.id}${tur ? '-' + tur : ''}.${uzanti}`;
   let medya = '';
@@ -287,9 +287,12 @@ function platformCiz(u, c, p, kilit) {
   const pl = PLATFORM[p];
   const kayit = (c.paylasimlar || []).filter((x) => x.platform === p);
   let ic = '';
-  if (p === 'reddit') ic = m.map((r) => `<div class="metin-kutu"><div class="ust-s"><span class="etiket">${k(r.topluluk)}</span><a class="dugme kucuk" href="https://www.reddit.com/${k(r.topluluk)}/submit" target="_blank" rel="noopener">Aç ↗</a></div>
-      ${alan('Başlık', r.baslik, kilit)}${alan('Gövde', r.govde, kilit)}${r.ilkYorum ? alan('İlk yorum (bağlantı)', r.ilkYorum, kilit) : ''}</div>`).join('') + '<p class="soluk k">Videoyu Reddit\'e doğrudan yükle; bağlantıyı ilk yoruma yaz. Topluluğun tanıtım kuralına bak.</p>';
-  else ic = Object.entries(m).map(([ad, metin]) => alan({ aciklama: 'Açıklama', baslik: 'Başlık' }[ad] || ad, metin, kilit)).join('');
+  const video = c.tur === 'video' && c.adresler && c.adresler.video ? API + c.adresler.video.adres : '';
+  const hizli = (veri, yazi) => (video && !kilit ? `<button class="dugme kucuk ana" data-hizli='${k(JSON.stringify({ ...veri, platform: p, video, uygulama: u.id, icerik: c.id, ad: u.id + '-' + c.id + '.mp4' }))}'>${yazi}</button>` : '');
+  if (p === 'reddit') ic = m.map((r) => `<div class="metin-kutu"><div class="ust-s"><span class="etiket">${k(r.topluluk)}</span><span class="serit">${hizli({ metin: r.baslik, topluluk: r.topluluk }, 'Paylaş ↗')}<a class="dugme kucuk" href="https://www.reddit.com/${k(r.topluluk)}/submit" target="_blank" rel="noopener">Aç ↗</a></span></div>
+      ${alan('Başlık', r.baslik, kilit)}${alan('Gövde', r.govde, kilit)}${r.ilkYorum ? alan('İlk yorum (bağlantı)', r.ilkYorum, kilit) : ''}</div>`).join('') + '<p class="soluk k">Videoyu Reddit\'e yükle (Paylaş: başlık panoya kopyalanır; telefonda video paylaşım menüsüyle Reddit uygulamasına gider, bilgisayarda video iner ve gönderi sayfası açılır). Bağlantıyı ilk yoruma yaz. Topluluğun tanıtım kuralına bak.</p>';
+  else ic = (p === 'tiktok' && video && !kilit ? `<div class="serit" style="margin-bottom:8px">${hizli({ metin: m.aciklama || '' }, "TikTok'ta paylaş ↗")}<span class="soluk k">Açıklama panoya kopyalanır, TikTok'ta yapıştır.</span></div>` : '') +
+    Object.entries(m).map(([ad, metin]) => alan({ aciklama: 'Açıklama', baslik: 'Başlık' }[ad] || ad, metin, kilit)).join('');
   return `<details class="platform"><summary><span class="pl-ad"><span class="pl-ikon" style="background:${pl.renk}">${pl.kisa}</span>${pl.ad}</span>
       ${kayit.length ? `<span class="cip tamam">Paylaşıldı · ${tarih(kayit[kayit.length - 1].tarih)}</span>` : '<span class="cip">Paylaşılmadı</span>'}</summary>
     <div class="ic">${ic}
@@ -332,6 +335,8 @@ function igCiz() {
 // ---------------------------------------------------------------- olaylar
 function baglaOlaylar(g) {
   g.addEventListener('click', async (e) => {
+    const hz = e.target.closest('[data-hizli]');
+    if (hz) return hizliPaylas(JSON.parse(hz.dataset.hizli));
     const kop = e.target.closest('[data-kopyala]');
     if (kop) { try { await navigator.clipboard.writeText(kop.dataset.kopyala); bildir('Kopyalandı'); } catch (er) { bildir('Kopyalanamadı'); } return; }
     const v = e.target.closest('[data-video]');
@@ -360,6 +365,41 @@ function baglaOlaylar(g) {
     try { await api('/paylasim', { method: 'POST', body: JSON.stringify(b) }); await yenidenAcik(); bildir('Kaydedildi'); } catch (er) { bildir(er.message); }
   });
 }
+/* Tek tıkla paylaşım (TikTok, Reddit). Telefonda: video dosyası paylaşım menüsüne verilir (TikTok/Reddit uygulaması
+   seçilir), metin panoya kopyalanır. Bilgisayarda: video iner, yükleme sayfası yeni sekmede açılır. Paylaşım menüsü
+   kullanıcı dokunuşundan hemen sonra açılmalı; bu yüzden video, platform bölmesi açılınca önceden indirilir. */
+const videoOnbellek = {};
+function videoAl(adres, ad) {
+  if (!videoOnbellek[adres]) videoOnbellek[adres] = fetch(adres).then((c) => { if (!c.ok) throw new Error('video alınamadı'); return c.blob(); })
+    .then((b) => new File([b], ad, { type: 'video/mp4' })).catch((e) => { delete videoOnbellek[adres]; throw e; });
+  return videoOnbellek[adres];
+}
+const dosyaPaylasir = () => !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.mp4', { type: 'video/mp4' })] }));
+async function hizliPaylas(v) {
+  try { await navigator.clipboard.writeText(v.metin || ''); } catch (e) { /* pano izni yoksa da devam */ }
+  if (dosyaPaylasir()) {
+    let dosya;
+    try { dosya = await videoAl(v.video, v.ad); } catch (e) { return bildir(e.message); }
+    try { await navigator.share({ files: [dosya] }); } catch (e) { if (e.name === 'AbortError') return; return bildir('Paylaşılamadı: ' + e.message); }
+  } else {
+    const sayfa = v.platform === 'tiktok' ? 'https://www.tiktok.com/tiktokstudio/upload'
+      : `https://www.reddit.com/${v.topluluk}/submit/?type=IMAGE&title=${encodeURIComponent(v.metin || '')}`;
+    window.open(sayfa, '_blank', 'noopener');
+    const a = document.createElement('a'); a.href = v.video + '&indir=' + encodeURIComponent(v.ad); a.download = v.ad; document.body.appendChild(a); a.click(); a.remove();
+    bildir('Metin kopyalandı, video iniyor');
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  if (!confirm((v.platform === 'tiktok' ? 'TikTok' : 'Reddit ' + v.topluluk) + ' paylaşımı yapıldı olarak işaretlensin mi? (Bağlantıyı sonra "Paylaştım" alanından da ekleyebilirsin.)')) return;
+  try { await api('/paylasim', { method: 'POST', body: JSON.stringify({ uygulama: v.uygulama, icerik: v.icerik, platform: v.platform, adres: '' }) }); await yenidenAcik(); bildir('Kaydedildi'); } catch (er) { bildir(er.message); }
+}
+// TikTok/Reddit bölmesi açılınca videoyu önceden al (telefonda paylaşım menüsü bekletmeden açılsın)
+document.addEventListener('toggle', (e) => {
+  const d = e.target;
+  if (!(d instanceof HTMLDetailsElement) || !d.open || !dosyaPaylasir()) return;
+  const b = d.querySelector('[data-hizli]');
+  if (b) { const v = JSON.parse(b.dataset.hizli); videoAl(v.video, v.ad).catch(() => {}); }
+}, true);
+
 // paylaşım kaydı değişince katalogu yenile, açık bölmeler açık kalsın
 async function yenidenAcik() {
   const acik = [...document.querySelectorAll('details.platform')].map((d, i) => d.open ? i : -1).filter((i) => i >= 0);
