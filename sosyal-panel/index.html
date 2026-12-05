@@ -316,7 +316,7 @@ function igCiz() {
       <div class="kart olcu"><b>${(ig.durumlar.hazir || 0)}</b><span>sırada hazır video</span></div>
     </div>
     ${ig.hata ? `<div class="uyari-kutu">Instagram sayıları alınamadı: ${k(ig.hata)}</div>` : ''}
-    <p class="soluk k">Günde 3 paylaşım: 12:30 · 18:30 · 21:30. Her gece 04:00'te sıra 5 videoya tamamlanır; cevap ertesi gün yorum olarak yazılır. Sayılar 30 dakikada bir güncellenir${ig.sayilarSaat ? ' (son: ' + tarih(ig.sayilarSaat) + ')' : ''}.</p>
+    <p class="soluk k">Günde 1 paylaşım: 19:45 (Instagram + Facebook). Her gece 04:00'te sıra 5 videoya tamamlanır; cevap ertesi gün yorum olarak yazılır. Sayılar 30 dakikada bir güncellenir${ig.sayilarSaat ? ' (son: ' + tarih(ig.sayilarSaat) + ')' : ''}.</p>
     <h2>Sıradakiler</h2>
     <div class="kart tablo-kap"><table><thead><tr><th>Planlanan</th><th>Video</th><th>Cevap</th><th>Durum</th></tr></thead><tbody>
     ${ig.siradakiler.length ? ig.siradakiler.map((s) => `<tr><td>${s.planlanan ? tarih(s.planlanan) : '<span class="soluk">–</span>'}</td><td>${k(s.ad)} <span class="soluk k">seviye ${s.seviye}</span></td><td>${k(s.emoji || '')} ${k(s.cevap)}</td><td><span class="cip">${k(s.durum)}</span></td></tr>`).join('') : '<tr><td colspan="4" class="bos">Sıra boş</td></tr>'}
