@@ -147,12 +147,12 @@ td.sayi, th.sayi { text-align: right; font-variant-numeric: tabular-nums; }
 .iki-sutun { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
 @media (max-width: 860px) { .iki-sutun { grid-template-columns: 1fr; } }
 .liste { list-style: none; margin: 0; padding: 2px 0; }
-.liste li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-top: 1px solid var(--cizgi); font-size: 14px; }
+.liste li { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-start; padding: 10px 14px; border-top: 1px solid var(--cizgi); font-size: 14px; }
 .liste li:first-child { border-top: 0; }
 .liste .ik { flex: none; width: 22px; text-align: center; }
-.liste .gov { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.liste .gov { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
 .liste .gov small { display: block; color: var(--soluk); font-size: 12.5px; margin-top: 2px; }
-.liste .sag { flex: none; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.liste .sag { flex: 0 1 auto; max-width: 100%; margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .liste li.bos-satir { color: var(--soluk); justify-content: center; }
 .olcu.tamam b { color: var(--vurgu); }
 .olcu b small { font-size: 15px; color: var(--soluk); font-weight: 500; }
@@ -327,7 +327,7 @@ function bugunCiz() {
   if (!ozet) return '<div class="bos">Yükleniyor…</div>';
   if (ozet.hataTam) return `<div class="bos">${k(ozet.hataTam)}</div>`;
   const o = ozet.bugun.ozet || {};
-  const hs = ozet.stok.filter((x) => x.instagram != null).length || 4;
+  const hs = ozet.hedefReels || 5;
   const sayac = (ad, n, hedef) => `<div class="kart olcu ${n >= hedef ? 'tamam' : ''}"><b>${n}<small>/${hedef}</small></b><span>${ad}</span></div>`;
   const uzunBugun = ozet.bugun.gercek.filter((x) => x.uzun && x.durum !== 'kaldirildi').length + ozet.bugun.plan.filter((x) => x.uzun).length;
   // senden beklenenler
@@ -340,7 +340,7 @@ function bugunCiz() {
   const uyari = ozet.uyarilar.map((x) => `<li><span class="ik">${UYARI_IK[x.tur] || '•'}</span><span class="gov">${k(x.metin)}${x.zaman ? `<small>${k(x.kaynak || '')} · ${tarih(x.zaman)}</small>` : ''}</span></li>`).join('') || '<li class="bos-satir">Uyarı yok, botlar düzgün çalışıyor ✓</li>';
   const kalan = planGrupla(ozet.bugun.plan).map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}<small>${x.saat} · ${x.durum === 'hazirlaniyor' ? 'hazırlanacak' : 'otomatik'}</small></span></li>`).join('') || '<li class="bos-satir">Bugünün paylaşımları bitti</li>';
   const yapilan = ozet.bugun.gercek.slice().reverse().map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}<small>${x.saat}${x.durum === 'kaldirildi' ? ' · kaldırıldı' : x.durum === 'zamanlandi' ? ' · zamanlandı' : ''}</small></span>${x.adres ? `<span class="sag"><a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a></span>` : ''}</li>`).join('') || '<li class="bos-satir">Bugün henüz paylaşım yok</li>';
-  return `<div class="olcu-satir">${sayac('YouTube Shorts', o.shorts || 0, 5)}${sayac('Instagram Reels', o.reelsIg || 0, hs)}${sayac('Facebook Reels', o.reelsFb || 0, hs)}${sayac('Kelimece Reels', o.kelimece || 0, 1)}
+  return `<div class="olcu-satir">${sayac('YouTube Shorts', o.shorts || 0, 5)}${sayac('Instagram Reels', o.reelsIg || 0, hs)}${sayac('Facebook Reels', o.reelsFb || 0, hs)}
       <div class="kart olcu"><b>${uzunBugun}</b><span>uzun video bugün</span></div></div>
     ${bildirimKart()}
     <div class="iki-sutun"><div>
@@ -495,7 +495,7 @@ function takvimCiz() {
   const sira = takvim.rehberler.map((r) => `<span class="cip ${r.yapildi ? 'tamam' : ''}">${r.yapildi ? '✓' : '○'} ${k(r.ad)} · ${gunYaz(r.tarih)}</span>`).join('');
   const gunler = takvim.gunler.filter((g) => !g.gecmis || g.gercek.length).map((g) => {
     const o = g.ozet;
-    const ozet = (g.gecmis || g.bugun) ? `<div class="ozet"><span class="cip ${o.shorts >= 5 ? 'tamam' : ''}">Shorts ${o.shorts}/5</span><span class="cip ${o.reelsIg >= hs ? 'tamam' : ''}">Reels ${o.reelsIg}/${hs}</span><span class="cip ${o.kelimece >= 1 ? 'tamam' : ''}">Kelimece ${o.kelimece}/1</span></div>` : '';
+    const ozet = (g.gecmis || g.bugun) ? `<div class="ozet"><span class="cip ${o.shorts >= 5 ? 'tamam' : ''}">Shorts ${o.shorts}/5</span><span class="cip ${o.reelsIg >= hs ? 'tamam' : ''}">Reels ${o.reelsIg}/${hs}</span></div>` : '';
     const satir = (x, plan) => { const [sinif, ad] = TK_DURUM[x.durum] || ['', x.durum];
       return `<li class="${plan ? 'plan' : ''} ${x.uzun ? 'uzun' : ''}"><span class="saat">${x.saat}</span>${plIkon(x.platform)}<span class="ad" title="${k(x.baslik)}">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}</span>${x.adres ? `<a class="cip ${sinif}" href="${k(x.adres)}" target="_blank" rel="noopener">${ad} ↗</a>` : `<span class="cip ${sinif}">${ad}</span>`}</li>`; };
     // aynı saatteki otomatik Shorts dilimleri ve Reels tek satırda kalsın
