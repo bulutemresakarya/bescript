@@ -349,7 +349,7 @@ function bugunCiz() {
   const uyari = ozet.uyarilar.map((x) => `<li><span class="ik">${UYARI_IK[x.tur] || '•'}</span><span class="gov">${k(x.metin)}${x.zaman ? `<small>${k(x.kaynak || '')} · ${tarih(x.zaman)}</small>` : ''}</span></li>`).join('') || '<li class="bos-satir">Uyarı yok, botlar düzgün çalışıyor ✓</li>';
   const kalan = planGrupla(ozet.bugun.plan).map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}<small>${x.saat} · ${x.durum === 'hazirlaniyor' ? 'hazırlanacak' : 'otomatik'}</small></span></li>`).join('') || '<li class="bos-satir">Bugünün paylaşımları bitti</li>';
   const yapilan = ozet.bugun.gercek.slice().reverse().map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}<small>${x.saat}${x.durum === 'kaldirildi' ? ' · kaldırıldı' : x.durum === 'zamanlandi' ? ' · zamanlandı' : ''}</small></span>${x.adres ? `<span class="sag"><a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a></span>` : ''}</li>`).join('') || '<li class="bos-satir">Bugün henüz paylaşım yok</li>';
-  return `<div class="olcu-satir">${sayac('YouTube Shorts', o.shorts || 0, 5)}${sayac('Instagram Reels', o.reelsIg || 0, hs)}${sayac('Facebook Reels', o.reelsFb || 0, hs)}
+  return `<div class="olcu-satir">${sayac('YouTube Shorts', o.shorts || 0, 5)}${sayac('Instagram Reels', o.reelsIg || 0, hs)}${sayac('Facebook Reels', o.reelsFb || 0, hs)}${['tiktok', 'reddit'].map((p) => sayac(PLATFORM[p].ad + ' (elle)', o[p] || 0, (o[p] || 0) + ozet.bekleyenler.filter((b) => b.tur === 'elle' && b.platformlar.includes(p)).length)).join('')}
       <div class="kart olcu"><b>${uzunBugun}</b><span>uzun video bugün</span></div></div>
     ${bildirimKart()}
     <div class="iki-sutun"><div>
@@ -366,7 +366,16 @@ function bugunCiz() {
 function istatistikCiz() {
   const uzun = ozet && !ozet.hataTam ? ozet.uzun.slice().reverse() : [];
   const stok = ozet && !ozet.hataTam ? ozet.stok : [];
-  return `<h2>YouTube uzun videolar</h2><div class="kart"><ul class="liste">${uzun.map((x) => `<li><span class="ik">🎬</span><span class="gov">${k(x.baslik)}<small>${tarih(x.t)} · ${x.durum === 'zamanlandi' ? 'zamanlandı' : x.durum === 'yayinda' ? 'yayında' : k(x.durum)}</small></span>${x.adres ? `<span class="sag"><a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a></span>` : ''}</li>`).join('') || '<li class="bos-satir">Son 6 gün içinde uzun video yok</li>'}</ul></div>
+  const elle = ozet && !ozet.hataTam ? ozet.elle || [] : [];
+  const sayim = ozet && !ozet.hataTam ? ozet.elleSayim || [] : [];
+  const gunAd = (t) => new Date(t + 'T12:00:00').toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' });
+  const elleHtml = `<h2>TikTok ve Reddit <span class="soluk k">elle paylaştıkların · son 7 gün</span></h2>
+    <div class="kart tablo-kap"><table><thead><tr><th>Gün</th><th class="sayi">TikTok</th><th class="sayi">Reddit</th></tr></thead><tbody>
+      ${sayim.slice().reverse().map((g) => `<tr><td>${gunAd(g.tarih)}</td><td class="sayi">${g.tiktok || '<span class="soluk">0</span>'}</td><td class="sayi">${g.reddit || '<span class="soluk">0</span>'}</td></tr>`).join('')}
+      <tr><td><b>Toplam</b></td><td class="sayi"><b>${elle.filter((x) => x.platform === 'tiktok').length}</b></td><td class="sayi"><b>${elle.filter((x) => x.platform === 'reddit').length}</b></td></tr>
+    </tbody></table></div>
+    <div class="kart"><ul class="liste">${elle.map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${k(x.baslik)}<small>${PLATFORM[x.platform].ad} · ${tarih(x.t)}${videoTarih(x.icerik)}</small></span><span class="sag">${x.adres ? `<a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a>` : ''}<button class="dugme kucuk" data-sil='${k(JSON.stringify({ uygulama: x.uygulama, icerik: x.icerik, tarih: x.t }))}'>Geri al</button></span></li>`).join('') || '<li class="bos-satir">Son 7 günde TikTok/Reddit paylaşımı işaretlenmemiş</li>'}</ul></div>`;
+  return elleHtml + `<h2>YouTube uzun videolar</h2><div class="kart"><ul class="liste">${uzun.map((x) => `<li><span class="ik">🎬</span><span class="gov">${k(x.baslik)}<small>${tarih(x.t)} · ${x.durum === 'zamanlandi' ? 'zamanlandı' : x.durum === 'yayinda' ? 'yayında' : k(x.durum)}</small></span>${x.adres ? `<span class="sag"><a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a></span>` : ''}</li>`).join('') || '<li class="bos-satir">Son 6 gün içinde uzun video yok</li>'}</ul></div>
     <h2>Video stoğu <span class="soluk k">paylaşılmayı bekleyen</span></h2>
     <div class="kart tablo-kap"><table><thead><tr><th>Uygulama</th><th class="sayi">YouTube</th><th class="sayi">Instagram + Facebook</th></tr></thead><tbody>
       ${stok.map((x) => `<tr><td><a href="#uygulamalar/${k(x.uygulama)}">${k(x.ad)}</a></td><td class="sayi">${x.youtube}</td><td class="sayi">${x.instagram ?? '<span class="soluk">–</span>'}</td></tr>`).join('')}
@@ -585,7 +594,7 @@ function baglaOlaylar(g) {
     const s = e.target.closest('[data-sil]');
     if (s) {
       if (!confirm('Bu paylaşım kaydı kaldırılsın mı?')) return;
-      try { await api('/paylasim', { method: 'DELETE', body: s.dataset.sil }); await yenidenAcik(); bildir('Kaldırıldı'); } catch (er) { bildir(er.message); }
+      try { await api('/paylasim', { method: 'DELETE', body: s.dataset.sil }); try { ozet = await api('/ozet'); } catch (er) { /* sonra */ } await yenidenAcik(); bildir('Kaldırıldı'); } catch (er) { bildir(er.message); }
     }
   });
   g.addEventListener('submit', async (e) => {
