@@ -299,6 +299,7 @@ function ciz() {
   else if (sekme === 'istatistik') g.innerHTML = istatistikCiz();
   else g.innerHTML = uygulamalarCiz();
   baglaOlaylar(g);
+  Object.keys(videoOran).concat(Object.keys(videoHazir)).forEach(videoDugmeleri);
 }
 
 // ---------------------------------------------------------------- Bugün
@@ -585,18 +586,50 @@ function baglaOlaylar(g) {
 /* Tek tıkla paylaşım (TikTok, Reddit). Telefonda: video dosyası paylaşım menüsüne verilir (TikTok/Reddit uygulaması
    seçilir), metin panoya kopyalanır. Bilgisayarda: video iner, yükleme sayfası yeni sekmede açılır. Paylaşım menüsü
    kullanıcı dokunuşundan hemen sonra açılmalı; bu yüzden video, platform bölmesi açılınca önceden indirilir. */
-const videoOnbellek = {};
+/* Ana ekranda bölme yok: orada ilk dokunuş videoyu yüzdesiyle indirir, ikinci dokunuş paylaşım menüsünü hemen açar
+   (uzun indirmeden sonra tarayıcı, dokunuşun süresi geçtiği için paylaşım menüsünü açmayı reddedebiliyor). */
+const videoOnbellek = {}, videoHazir = {}, videoOran = {};
 function videoAl(adres, ad) {
-  if (!videoOnbellek[adres]) videoOnbellek[adres] = fetch(adres).then((c) => { if (!c.ok) throw new Error('video alınamadı'); return c.blob(); })
-    .then((b) => new File([b], ad, { type: 'video/mp4' })).catch((e) => { delete videoOnbellek[adres]; throw e; });
+  if (!videoOnbellek[adres]) videoOnbellek[adres] = (async () => {
+    const c = await fetch(adres);
+    if (!c.ok || !c.body) throw new Error('video alınamadı');
+    const boy = Number(c.headers.get('content-length')) || 0, okuyucu = c.body.getReader(), parcalar = [];
+    let gelen = 0;
+    for (;;) {
+      const { done, value } = await okuyucu.read();
+      if (done) break;
+      parcalar.push(value); gelen += value.length;
+      videoOran[adres] = boy ? gelen / boy : -gelen;
+      document.dispatchEvent(new CustomEvent('video-ilerleme', { detail: adres }));
+    }
+    videoHazir[adres] = new File(parcalar, ad, { type: 'video/mp4' });
+    document.dispatchEvent(new CustomEvent('video-ilerleme', { detail: adres }));
+    return videoHazir[adres];
+  })().catch((e) => { delete videoOnbellek[adres]; delete videoOran[adres]; document.dispatchEvent(new CustomEvent('video-ilerleme', { detail: adres })); throw e; });
   return videoOnbellek[adres];
 }
+// indirme durumunu o videonun bütün paylaş düğmelerine yaz (ekran yeniden çizilse de)
+function videoDugmeleri(adres) {
+  document.querySelectorAll('[data-hizli]').forEach((d) => {
+    const v = JSON.parse(d.dataset.hizli);
+    if (v.video !== adres) return;
+    if (!d.dataset.yazi) d.dataset.yazi = d.textContent;
+    const o = videoOran[adres];
+    d.textContent = videoHazir[adres] ? '▶ ' + PLATFORM[v.platform].ad + "'a gönder" : o == null ? d.dataset.yazi
+      : o >= 0 ? 'İniyor %' + Math.round(o * 100) : 'İniyor ' + (-o / 1e6).toFixed(1) + ' MB';
+  });
+}
+document.addEventListener('video-ilerleme', (e) => videoDugmeleri(e.detail));
 const dosyaPaylasir = () => !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.mp4', { type: 'video/mp4' })] }));
 async function hizliPaylas(v) {
   try { await navigator.clipboard.writeText(v.metin || ''); } catch (e) { /* pano izni yoksa da devam */ }
   if (dosyaPaylasir()) {
-    let dosya;
-    try { dosya = await videoAl(v.video, v.ad); } catch (e) { return bildir(e.message); }
+    const dosya = videoHazir[v.video];
+    if (!dosya) {
+      if (videoOnbellek[v.video]) return bildir('Video iniyor, bitince tekrar dokun');
+      videoAl(v.video, v.ad).then(() => bildir('Video hazır: paylaşmak için tekrar dokun')).catch((e) => bildir(e.message));
+      return;
+    }
     try { await navigator.share({ files: [dosya] }); } catch (e) { if (e.name === 'AbortError') return; return bildir('Paylaşılamadı: ' + e.message); }
   } else {
     const sayfa = v.platform === 'tiktok' ? 'https://www.tiktok.com/tiktokstudio/upload'
