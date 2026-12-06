@@ -649,7 +649,7 @@ function videoAl(adres, ad) {
 function videoDugmeleri(adres) {
   document.querySelectorAll('[data-hizli]').forEach((d) => {
     const v = JSON.parse(d.dataset.hizli);
-    if (v.video !== adres) return;
+    if (v.video !== adres || v.platform === 'reddit') return; // Reddit indirme yolunu kullanır
     if (!d.dataset.yazi) d.dataset.yazi = d.textContent;
     const o = videoOran[adres];
     d.textContent = videoHazir[adres] ? '▶ ' + PLATFORM[v.platform].ad + "'a gönder" : o == null ? d.dataset.yazi
@@ -660,7 +660,9 @@ document.addEventListener('video-ilerleme', (e) => videoDugmeleri(e.detail));
 const dosyaPaylasir = () => !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.mp4', { type: 'video/mp4' })] }));
 async function hizliPaylas(v) {
   try { await navigator.clipboard.writeText(v.metin || ''); } catch (e) { /* pano izni yoksa da devam */ }
-  if (dosyaPaylasir()) {
+  // Reddit uygulaması paylaşım menüsünden gelen videoyu kabul etmiyor ("seçilen görsellerden biri desteklenmiyor"):
+  // Reddit'te hep indir + gönderi sayfası yolu
+  if (v.platform !== 'reddit' && dosyaPaylasir()) {
     const dosya = videoHazir[v.video];
     if (!dosya) {
       if (videoOnbellek[v.video]) return bildir('Video iniyor, bitince tekrar dokun');
@@ -673,7 +675,7 @@ async function hizliPaylas(v) {
       : `https://www.reddit.com/${v.topluluk}/submit/?title=${encodeURIComponent(v.metin || '')}`;
     window.open(sayfa, '_blank', 'noopener');
     const a = document.createElement('a'); a.href = v.video + '&indir=' + encodeURIComponent(v.ad); a.download = v.ad; document.body.appendChild(a); a.click(); a.remove();
-    bildir('Metin kopyalandı, video iniyor');
+    bildir(v.platform === 'reddit' ? 'Başlık kopyalandı, video iniyor: Reddit gönderi sayfasında videoyu galeriden seç' : 'Metin kopyalandı, video iniyor');
     await new Promise((r) => setTimeout(r, 1500));
   }
   // confirm() burada kullanılmaz: paylaşım menüsünden sonra sayfa arka planda kalınca tarayıcı onu sessizce bastırıp "hayır" sayıyor
