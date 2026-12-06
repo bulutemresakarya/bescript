@@ -333,7 +333,7 @@ function bugunCiz() {
   const bekle = ozet.bekleyenler.map((b) => {
     if (b.tur === 'onay') return `<li><span class="ik">🎬</span><span class="gov"><b>Onay bekliyor:</b> ${k(b.baslik)}<small>${k(b.metin)}</small></span></li>`;
     const u = veri.uygulamalar.find((x) => x.id === b.uygulama), c = u && u.icerikler.find((x) => x.id === b.icerik);
-    const dugme = b.platformlar.map((p) => { const v = c && hizliVeri(u, c, p); return v ? `<button class="dugme kucuk ana" data-hizli='${k(JSON.stringify(v))}'>${PLATFORM[p].ad} ↗</button>` : ''; }).join('');
+    const dugme = b.platformlar.map((p) => { const v = c && hizliVeri(u, c, p); const isaret = `<button class="dugme kucuk" data-isaretle='${k(JSON.stringify({ uygulama: b.uygulama, icerik: b.icerik, platform: p }))}' title="${PLATFORM[p].ad}'ta paylaşıldı olarak işaretle">✓ ${PLATFORM[p].ad}</button>`; return (v ? `<button class="dugme kucuk ana" data-hizli='${k(JSON.stringify(v))}'>${PLATFORM[p].ad} ↗</button>` : '') + isaret; }).join('');
     return `<li><span class="ik">✋</span><span class="gov">${k(b.ad)} · ${k(b.baslik)}<small>Elle paylaşılacak: ${b.platformlar.map((p) => PLATFORM[p].ad).join(', ')} · <a href="#uygulamalar/${k(b.uygulama)}">metinler</a></small></span><span class="sag">${dugme}</span></li>`;
   }).join('') || '<li class="bos-satir">Senden beklenen bir şey yok ✓</li>';
   const uyari = ozet.uyarilar.map((x) => `<li><span class="ik">${UYARI_IK[x.tur] || '•'}</span><span class="gov">${k(x.metin)}${x.zaman ? `<small>${k(x.kaynak || '')} · ${tarih(x.zaman)}</small>` : ''}</span></li>`).join('') || '<li class="bos-satir">Uyarı yok, botlar düzgün çalışıyor ✓</li>';
@@ -550,6 +550,8 @@ function baglaOlaylar(g) {
       if (is.dataset.is === 'bildirim-kapat') return bildirimKapat();
       if (is.dataset.is === 'bildirim-dene') { try { const v = await api('/bildirim/dene', { method: 'POST', body: '{}' }); bildir(v.gonderilen ? 'Gönderildi, birkaç saniye içinde gelir' : 'Kayıtlı cihaz yok'); } catch (er) { bildir(er.message); } return; }
     }
+    const isr = e.target.closest('[data-isaretle]');
+    if (isr) { try { await api('/paylasim', { method: 'POST', body: JSON.stringify({ ...JSON.parse(isr.dataset.isaretle), adres: '' }) }); try { ozet = await api('/ozet'); } catch (er) { /* bir sonraki yenilemede */ } await yenidenAcik(); bildir('Paylaşıldı olarak işaretlendi'); } catch (er) { bildir(er.message); } return; }
     const hz = e.target.closest('[data-hizli]');
     if (hz) return hizliPaylas(JSON.parse(hz.dataset.hizli));
     const kop = e.target.closest('[data-kopyala]');
@@ -604,8 +606,8 @@ async function hizliPaylas(v) {
     bildir('Metin kopyalandı, video iniyor');
     await new Promise((r) => setTimeout(r, 1500));
   }
-  if (!confirm((v.platform === 'tiktok' ? 'TikTok' : 'Reddit ' + v.topluluk) + ' paylaşımı yapıldı olarak işaretlensin mi? (Bağlantıyı sonra "Paylaştım" alanından da ekleyebilirsin.)')) return;
-  try { await api('/paylasim', { method: 'POST', body: JSON.stringify({ uygulama: v.uygulama, icerik: v.icerik, platform: v.platform, adres: '' }) }); await yenidenAcik(); bildir('Kaydedildi'); } catch (er) { bildir(er.message); }
+  // confirm() burada kullanılmaz: paylaşım menüsünden sonra sayfa arka planda kalınca tarayıcı onu sessizce bastırıp "hayır" sayıyor
+  setTimeout(() => bildir('Paylaştıysan ✓ / Paylaştım düğmesiyle işaretle'), 400);
 }
 // TikTok/Reddit bölmesi açılınca videoyu önceden al (telefonda paylaşım menüsü bekletmeden açılsın)
 document.addEventListener('toggle', (e) => {
