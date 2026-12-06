@@ -153,6 +153,9 @@ td.sayi, th.sayi { text-align: right; font-variant-numeric: tabular-nums; }
 .liste .gov { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
 .liste .gov small { display: block; color: var(--soluk); font-size: 12.5px; margin-top: 2px; }
 .liste .sag { flex: 0 1 auto; max-width: 100%; margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.liste li.isaretlendi { background: color-mix(in srgb, var(--vurgu) 12%, transparent); }
+.dugme:disabled { opacity: .55; cursor: default; }
+.isaretlendi [data-isaretle] { opacity: 1; }
 .liste li.bos-satir { color: var(--soluk); justify-content: center; }
 .olcu.tamam b { color: var(--vurgu); }
 .olcu b small { font-size: 15px; color: var(--soluk); font-weight: 500; }
@@ -334,7 +337,7 @@ function bugunCiz() {
   const bekle = ozet.bekleyenler.map((b) => {
     if (b.tur === 'onay') return `<li><span class="ik">🎬</span><span class="gov"><b>Onay bekliyor:</b> ${k(b.baslik)}<small>${k(b.metin)}</small></span></li>`;
     const u = veri.uygulamalar.find((x) => x.id === b.uygulama), c = u && u.icerikler.find((x) => x.id === b.icerik);
-    const dugme = b.platformlar.map((p) => { const v = c && hizliVeri(u, c, p); const isaret = `<button class="dugme kucuk" data-isaretle='${k(JSON.stringify({ uygulama: b.uygulama, icerik: b.icerik, platform: p }))}' title="${PLATFORM[p].ad}'ta paylaşıldı olarak işaretle">✓ ${PLATFORM[p].ad}</button>`; return (v ? `<button class="dugme kucuk ana" data-hizli='${k(JSON.stringify(v))}'>${PLATFORM[p].ad} ↗</button>` : '') + isaret; }).join('');
+    const dugme = b.platformlar.map((p) => { const v = c && hizliVeri(u, c, p); const isaret = `<button class="dugme kucuk" data-isaretle='${k(JSON.stringify({ uygulama: b.uygulama, icerik: b.icerik, platform: p, ad: b.ad + ' · ' + b.baslik }))}'>✓ ${PLATFORM[p].ad}'${p === 'tiktok' ? 'ta' : 'te'} paylaştım</button>`; return (v ? `<button class="dugme kucuk ana" data-hizli='${k(JSON.stringify(v))}'>${PLATFORM[p].ad} ↗</button>` : '') + isaret; }).join('');
     return `<li><span class="ik">✋</span><span class="gov">${k(b.ad)} · ${k(b.baslik)}<small>Elle paylaşılacak: ${b.platformlar.map((p) => PLATFORM[p].ad).join(', ')} · <a href="#uygulamalar/${k(b.uygulama)}">metinler</a></small></span><span class="sag">${dugme}</span></li>`;
   }).join('') || '<li class="bos-satir">Senden beklenen bir şey yok ✓</li>';
   const uyari = ozet.uyarilar.map((x) => `<li><span class="ik">${UYARI_IK[x.tur] || '•'}</span><span class="gov">${k(x.metin)}${x.zaman ? `<small>${k(x.kaynak || '')} · ${tarih(x.zaman)}</small>` : ''}</span></li>`).join('') || '<li class="bos-satir">Uyarı yok, botlar düzgün çalışıyor ✓</li>';
@@ -552,7 +555,19 @@ function baglaOlaylar(g) {
       if (is.dataset.is === 'bildirim-dene') { try { const v = await api('/bildirim/dene', { method: 'POST', body: '{}' }); bildir(v.gonderilen ? 'Gönderildi, birkaç saniye içinde gelir' : 'Kayıtlı cihaz yok'); } catch (er) { bildir(er.message); } return; }
     }
     const isr = e.target.closest('[data-isaretle]');
-    if (isr) { try { await api('/paylasim', { method: 'POST', body: JSON.stringify({ ...JSON.parse(isr.dataset.isaretle), adres: '' }) }); try { ozet = await api('/ozet'); } catch (er) { /* bir sonraki yenilemede */ } await yenidenAcik(); bildir('Paylaşıldı olarak işaretlendi'); } catch (er) { bildir(er.message); } return; }
+    if (isr) { // tek kayıt: düğme hemen kilitlenir; ekran 4 sn yenilenmez (yoksa satıra sıradaki video gelir, ikinci dokunuş onu işaretler)
+      if (isr.disabled) return;
+      const v = JSON.parse(isr.dataset.isaretle), satir = isr.closest('li');
+      satir.querySelectorAll('button').forEach((d) => { d.disabled = true; });
+      isr.textContent = 'Kaydediliyor…';
+      try {
+        await api('/paylasim', { method: 'POST', body: JSON.stringify({ uygulama: v.uygulama, icerik: v.icerik, platform: v.platform, adres: '' }) });
+        isr.textContent = '✓ İşaretlendi'; isr.classList.add('ana'); satir.classList.add('isaretlendi');
+        bildir(v.ad + ' → ' + PLATFORM[v.platform].ad + ' ✓');
+        setTimeout(async () => { try { ozet = await api('/ozet'); } catch (er) { /* sonra */ } await yenidenAcik(); }, 4000);
+      } catch (er) { isr.textContent = 'Olmadı, tekrar dene'; satir.querySelectorAll('button').forEach((d) => { d.disabled = false; }); bildir(er.message); }
+      return;
+    }
     const hz = e.target.closest('[data-hizli]');
     if (hz) return hizliPaylas(JSON.parse(hz.dataset.hizli));
     const kop = e.target.closest('[data-kopyala]');
