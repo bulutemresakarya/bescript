@@ -146,6 +146,7 @@ td.sayi, th.sayi { text-align: right; font-variant-numeric: tabular-nums; }
 .uyg-sec img { width: 22px; height: 22px; border-radius: 6px; }
 .iki-sutun { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
 @media (max-width: 860px) { .iki-sutun { grid-template-columns: 1fr; } }
+.alt-baslik { font-size: 15px; margin: 14px 0 6px; }
 .liste { list-style: none; margin: 0; padding: 2px 0; }
 .liste li { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-start; padding: 10px 14px; border-top: 1px solid var(--cizgi); font-size: 14px; }
 .liste li:first-child { border-top: 0; }
@@ -340,12 +341,16 @@ function bugunCiz() {
   const sayac = (ad, n, hedef) => `<div class="kart olcu ${n >= hedef ? 'tamam' : ''}"><b>${n}<small>/${hedef}</small></b><span>${ad}</span></div>`;
   const uzunBugun = ozet.bugun.gercek.filter((x) => x.uzun && x.durum !== 'kaldirildi').length + ozet.bugun.plan.filter((x) => x.uzun).length;
   // senden beklenenler
-  const bekle = ozet.bekleyenler.map((b) => {
+  const satirCiz = (b) => {
     if (b.tur === 'onay') return `<li><span class="ik">🎬</span><span class="gov"><b>Onay bekliyor:</b> ${k(b.baslik)}<small>${k(b.metin)}</small></span></li>`;
     const u = veri.uygulamalar.find((x) => x.id === b.uygulama), c = u && u.icerikler.find((x) => x.id === b.icerik);
     const dugme = b.platformlar.map((p) => { const v = c && hizliVeri(u, c, p); const isaret = `<button class="dugme kucuk" data-isaretle='${k(JSON.stringify({ uygulama: b.uygulama, icerik: b.icerik, platform: p, ad: b.ad + ' · ' + b.baslik }))}'>✓ ${PLATFORM[p].ad}'${p === 'tiktok' ? 'ta' : 'te'} paylaştım</button>`; return (v ? `<button class="dugme kucuk ana" data-hizli='${k(JSON.stringify(v))}'>${PLATFORM[p].ad} ↗</button>` : '') + isaret; }).join('');
     return `<li><span class="ik">✋</span><span class="gov">${k(b.ad)} · ${k(b.baslik)}<small>Elle paylaşılacak: ${b.platformlar.map((p) => PLATFORM[p].ad).join(', ')}${videoTarih(b.icerik)} · <a href="#uygulamalar/${k(b.uygulama)}">metinler</a></small></span><span class="sag">${dugme}</span></li>`;
-  }).join('') || '<li class="bos-satir">Senden beklenen bir şey yok ✓</li>';
+  };
+  const grup = (baslik, liste) => liste.length ? `<h3 class="alt-baslik">${baslik} <span class="soluk k">${liste.length}</span></h3><div class="kart"><ul class="liste">${liste.map(satirCiz).join('')}</ul></div>` : '';
+  const onaylar = ozet.bekleyenler.filter((b) => b.tur === 'onay');
+  const bekleHtml = (grup('Onay bekleyen', onaylar) + ['tiktok', 'reddit'].map((p) => grup(PLATFORM[p].ad, ozet.bekleyenler.filter((b) => b.tur === 'elle' && b.platformlar.includes(p)))).join(''))
+    || '<div class="kart"><ul class="liste"><li class="bos-satir">Senden beklenen bir şey yok ✓</li></ul></div>';
   const uyari = ozet.uyarilar.map((x) => `<li><span class="ik">${UYARI_IK[x.tur] || '•'}</span><span class="gov">${k(x.metin)}${x.zaman ? `<small>${k(x.kaynak || '')} · ${tarih(x.zaman)}</small>` : ''}</span></li>`).join('') || '<li class="bos-satir">Uyarı yok, botlar düzgün çalışıyor ✓</li>';
   const kalan = planGrupla(ozet.bugun.plan).map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}<small>${x.saat} · ${x.durum === 'hazirlaniyor' ? 'hazırlanacak' : 'otomatik'}</small></span></li>`).join('') || '<li class="bos-satir">Bugünün paylaşımları bitti</li>';
   const yapilan = ozet.bugun.gercek.slice().reverse().map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}<small>${x.saat}${x.durum === 'kaldirildi' ? ' · kaldırıldı' : x.durum === 'zamanlandi' ? ' · zamanlandı' : ''}</small></span>${x.adres ? `<span class="sag"><a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a></span>` : ''}</li>`).join('') || '<li class="bos-satir">Bugün henüz paylaşım yok</li>';
@@ -353,7 +358,7 @@ function bugunCiz() {
       <div class="kart olcu"><b>${uzunBugun}</b><span>uzun video bugün</span></div></div>
     ${bildirimKart()}
     <div class="iki-sutun"><div>
-      <h2>Senden beklenenler</h2><div class="kart"><ul class="liste">${bekle}</ul></div>
+      <h2>Senden beklenenler</h2>${bekleHtml}
       <h2>Uyarılar <span class="soluk k">son 24 saat</span></h2><div class="kart"><ul class="liste">${uyari}</ul></div>
     </div><div>
       <h2>Bugün sırada</h2><div class="kart"><ul class="liste">${kalan}</ul></div>
@@ -369,12 +374,13 @@ function istatistikCiz() {
   const elle = ozet && !ozet.hataTam ? ozet.elle || [] : [];
   const sayim = ozet && !ozet.hataTam ? ozet.elleSayim || [] : [];
   const gunAd = (t) => new Date(t + 'T12:00:00').toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' });
-  const elleHtml = `<h2>TikTok ve Reddit <span class="soluk k">elle paylaştıkların · son 7 gün</span></h2>
-    <div class="kart tablo-kap"><table><thead><tr><th>Gün</th><th class="sayi">TikTok</th><th class="sayi">Reddit</th></tr></thead><tbody>
-      ${sayim.slice().reverse().map((g) => `<tr><td>${gunAd(g.tarih)}</td><td class="sayi">${g.tiktok || '<span class="soluk">0</span>'}</td><td class="sayi">${g.reddit || '<span class="soluk">0</span>'}</td></tr>`).join('')}
-      <tr><td><b>Toplam</b></td><td class="sayi"><b>${elle.filter((x) => x.platform === 'tiktok').length}</b></td><td class="sayi"><b>${elle.filter((x) => x.platform === 'reddit').length}</b></td></tr>
-    </tbody></table></div>
-    <div class="kart"><ul class="liste">${elle.map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${k(x.baslik)}<small>${PLATFORM[x.platform].ad} · ${tarih(x.t)}${videoTarih(x.icerik)}</small></span><span class="sag">${x.adres ? `<a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a>` : ''}<button class="dugme kucuk" data-sil='${k(JSON.stringify({ uygulama: x.uygulama, icerik: x.icerik, tarih: x.t }))}'>Geri al</button></span></li>`).join('') || '<li class="bos-satir">Son 7 günde TikTok/Reddit paylaşımı işaretlenmemiş</li>'}</ul></div>`;
+  const elleHtml = ['tiktok', 'reddit'].map((p) => {
+    const liste = elle.filter((x) => x.platform === p);
+    return `<h2>${PLATFORM[p].ad} <span class="soluk k">elle paylaştıkların · son 7 gün · toplam ${liste.length}</span></h2>
+    <div class="kart tablo-kap"><table><thead><tr>${sayim.map((g) => `<th class="sayi">${gunAd(g.tarih)}</th>`).join('')}</tr></thead><tbody>
+      <tr>${sayim.map((g) => `<td class="sayi">${g[p] || '<span class="soluk">0</span>'}</td>`).join('')}</tr></tbody></table></div>
+    <div class="kart"><ul class="liste">${liste.map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${k(x.baslik)}<small>${tarih(x.t)}${videoTarih(x.icerik)}</small></span><span class="sag">${x.adres ? `<a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a>` : ''}<button class="dugme kucuk" data-sil='${k(JSON.stringify({ uygulama: x.uygulama, icerik: x.icerik, tarih: x.t }))}'>Geri al</button></span></li>`).join('') || `<li class="bos-satir">Son 7 günde ${PLATFORM[p].ad} paylaşımı işaretlenmemiş</li>`}</ul></div>`;
+  }).join('');
   return elleHtml + `<h2>YouTube uzun videolar</h2><div class="kart"><ul class="liste">${uzun.map((x) => `<li><span class="ik">🎬</span><span class="gov">${k(x.baslik)}<small>${tarih(x.t)} · ${x.durum === 'zamanlandi' ? 'zamanlandı' : x.durum === 'yayinda' ? 'yayında' : k(x.durum)}</small></span>${x.adres ? `<span class="sag"><a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a></span>` : ''}</li>`).join('') || '<li class="bos-satir">Son 6 gün içinde uzun video yok</li>'}</ul></div>
     <h2>Video stoğu <span class="soluk k">paylaşılmayı bekleyen</span></h2>
     <div class="kart tablo-kap"><table><thead><tr><th>Uygulama</th><th class="sayi">YouTube</th><th class="sayi">Instagram + Facebook</th></tr></thead><tbody>
