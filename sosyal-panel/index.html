@@ -113,6 +113,29 @@ td.sayi, th.sayi { text-align: right; font-variant-numeric: tabular-nums; }
 .isler details pre { font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; margin: 6px 0 0; color: var(--soluk); max-height: 200px; overflow: auto; }
 .cip.calisiyor { background: var(--uyari-acik); color: var(--uyari); border-color: transparent; }
 .cip.hata { background: color-mix(in srgb, var(--hata) 15%, transparent); color: var(--hata); border-color: transparent; }
+/* takvim */
+.kurallar { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
+.kural { padding: 12px 14px; }
+.kural b { display: flex; gap: 8px; align-items: center; font-size: 14.5px; }
+.kural .zaman { font-size: 13px; color: var(--vurgu); font-weight: 600; margin-top: 4px; }
+.kural .soluk { font-size: 13px; margin-top: 4px; }
+.gun { margin-top: 10px; padding: 0; overflow: hidden; }
+.gun > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--cizgi); flex-wrap: wrap; }
+.gun > header h3 { margin: 0; font-size: 15px; }
+.gun.bugun { border-color: var(--vurgu); box-shadow: 0 0 0 1px var(--vurgu); }
+.gun.gecmis { opacity: .92; }
+.gun ul { list-style: none; margin: 0; padding: 4px 0; }
+.gun li { display: grid; grid-template-columns: 52px 26px 1fr auto; gap: 10px; align-items: center; padding: 6px 14px; font-size: 14px; }
+.gun li .saat { font-variant-numeric: tabular-nums; color: var(--soluk); font-size: 13px; }
+.gun li .ad { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gun li.plan { color: var(--soluk); }
+.gun li.uzun .ad { font-weight: 600; color: var(--yazi); }
+.gun .ozet { display: flex; gap: 6px; flex-wrap: wrap; }
+.cip.plan { border-style: dashed; }
+.cip.zaman { background: #e3ecfb; color: #2457c5; border-color: transparent; }
+@media (prefers-color-scheme: dark) { .cip.zaman { background: #1c2a44; color: #8fb3ff; } }
+@media (max-width: 600px) { .gun li .ad { white-space: normal; } .gun li { grid-template-columns: 44px 22px 1fr auto; gap: 8px; padding: 6px 10px; } }
+.rehber-sira { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -131,7 +154,7 @@ const PLATFORM = {
   reddit: { ad: 'Reddit', renk: '#ff4500', kisa: 'R' },
 };
 let jeton = localStorage.getItem('sosyal-jeton') || '';
-let veri = null, ig = null, isler = [], isZaman = null;
+let veri = null, ig = null, takvim = null, isler = [], isZaman = null;
 let sekme = location.hash.slice(1) || 'genel';
 const kok = document.getElementById('kok');
 
@@ -172,24 +195,31 @@ async function yukle() {
   try { isler = (await api('/isler')).isler; } catch (e) { isler = []; }
   ciz(); isIzle();
   if (sekme === 'instagram') igYukle();
+  if (sekme === 'takvim') takvimYukle(true);
 }
 async function igYukle(zorla) {
   if (ig && !zorla) return;
   try { ig = await api('/instagram'); } catch (e) { ig = { hataTam: e.message }; }
   if (sekme === 'instagram') ciz();
 }
-window.addEventListener('hashchange', () => { sekme = location.hash.slice(1) || 'genel'; ciz(); if (sekme === 'instagram') igYukle(); });
+window.addEventListener('hashchange', () => { sekme = location.hash.slice(1) || 'genel'; ciz(); if (sekme === 'instagram') igYukle(); if (sekme === 'takvim') takvimYukle(); });
+async function takvimYukle(zorla) {
+  if (takvim && !zorla) return;
+  try { takvim = await api('/takvim'); } catch (e) { takvim = { hataTam: e.message }; }
+  if (sekme === 'takvim') ciz();
+}
 
 function ciz() {
-  const sekmeler = [['genel', 'Genel', null], ...veri.uygulamalar.map((u) => [u.id, u.ad.split(':')[0], u.ikon]), ['instagram', 'Instagram · Kelimece', null]];
+  const sekmeler = [['genel', 'Genel', null], ['takvim', '📅 Takvim', null], ...veri.uygulamalar.map((u) => [u.id, u.ad.split(':')[0], u.ikon]), ['instagram', 'Instagram · Kelimece', null]];
   kok.innerHTML = `<header class="ust"><div class="kap">
       <div class="baslik-satir"><h1>Sosyal Panel</h1><div class="serit"><button class="dugme kucuk" id="yenile">Yenile</button><button class="dugme kucuk" id="cikis">Çıkış</button></div></div>
       <nav class="sekmeler" role="tablist">${sekmeler.map(([id, ad, ikon]) => `<a class="sekme" role="tab" href="#${id}" aria-selected="${id === sekme}">${ikon ? `<img src="${API + ikon}" alt="">` : ''}${k(ad)}</a>`).join('')}</nav>
     </div></header><main class="kap" id="govde"></main>`;
   document.getElementById('cikis').onclick = cikis;
-  document.getElementById('yenile').onclick = () => { ig = null; yukle(); };
+  document.getElementById('yenile').onclick = () => { ig = null; takvim = null; yukle(); };
   const g = document.getElementById('govde');
   if (sekme === 'genel') g.innerHTML = genelCiz();
+  else if (sekme === 'takvim') g.innerHTML = takvimCiz();
   else if (sekme === 'instagram') g.innerHTML = igCiz();
   else { const u = veri.uygulamalar.find((x) => x.id === sekme); g.innerHTML = u ? uygCiz(u) : '<div class="bos">Bulunamadı</div>'; }
   baglaOlaylar(g);
@@ -303,6 +333,42 @@ function platformCiz(u, c, p, kilit) {
 function reklamCiz(r) {
   return `<details class="platform"><summary><span class="pl-ad"><span class="pl-ikon" style="background:#5b5bd6">Ad</span>Reklam kurulumu</span><span class="cip">Meta · Google</span></summary>
     <div class="ic">${Object.entries(r).map(([ad, metin]) => alan(ad, metin, false)).join('')}</div></details>`;
+}
+
+// ---------------------------------------------------------------- takvim
+const GUN_AD = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const TK_DURUM = { yayinda: ['tamam', 'yayında'], zamanlandi: ['zaman', 'zamanlandı'], hazir: ['uyari', 'hazır, yüklenmedi'], hazirlaniyor: ['plan', 'hazırlanacak'], plan: ['plan', 'otomatik'], kaldirildi: ['uyari', 'kaldırıldı'] };
+function plIkon(p) { const x = PLATFORM[p] || { renk: '#888', kisa: '?' }; return `<span class="pl-ikon" style="background:${x.renk}" title="${k(x.ad || p)}">${x.kisa}</span>`; }
+function gunYaz(t) { const d = new Date(t + 'T12:00:00'); return d.getDate() + ' ' + d.toLocaleDateString('tr-TR', { month: 'long' }); }
+function takvimCiz() {
+  if (!takvim) return '<div class="bos">Takvim yükleniyor…</div>';
+  if (takvim.hataTam) return `<div class="bos">${k(takvim.hataTam)}</div>`;
+  const hs = takvim.hesapSayisi || 4;
+  const KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  const gunAdi = (g) => g.length === 7 ? 'her gün' : g.map((n) => KISA[n]).join(', ');
+  const kurallar = takvim.tekrarlar.map((r) => `<div class="kart kural"><b>${plIkon(r.platform)}${k(r.ad)}</b><div class="zaman">${gunAdi(r.gunler)} · ${r.saatler.join(', ')}</div><div class="soluk">${k(r.aciklama)}</div></div>`).join('');
+  const sira = takvim.rehberler.map((r) => `<span class="cip ${r.yapildi ? 'tamam' : ''}">${r.yapildi ? '✓' : '○'} ${k(r.ad)} · ${gunYaz(r.tarih)}</span>`).join('');
+  const gunler = takvim.gunler.filter((g) => !g.gecmis || g.gercek.length).map((g) => {
+    const o = g.ozet;
+    const ozet = (g.gecmis || g.bugun) ? `<div class="ozet"><span class="cip ${o.shorts >= 5 ? 'tamam' : ''}">Shorts ${o.shorts}/5</span><span class="cip ${o.reelsIg >= hs ? 'tamam' : ''}">Reels ${o.reelsIg}/${hs}</span><span class="cip ${o.kelimece >= 1 ? 'tamam' : ''}">Kelimece ${o.kelimece}/1</span></div>` : '';
+    const satir = (x, plan) => { const [sinif, ad] = TK_DURUM[x.durum] || ['', x.durum];
+      return `<li class="${plan ? 'plan' : ''} ${x.uzun ? 'uzun' : ''}"><span class="saat">${x.saat}</span>${plIkon(x.platform)}<span class="ad" title="${k(x.baslik)}">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}</span>${x.adres ? `<a class="cip ${sinif}" href="${k(x.adres)}" target="_blank" rel="noopener">${ad} ↗</a>` : `<span class="cip ${sinif}">${ad}</span>`}</li>`; };
+    // aynı saatteki otomatik Shorts dilimleri ve Reels tek satırda kalsın
+    // planlı Shorts dilimleri tek satır: '10:15–20:15 · YouTube Shorts ×5'
+    const pl = g.plan.filter((x) => x.kural !== 'shorts'), sh = g.plan.filter((x) => x.kural === 'shorts');
+    if (sh.length) pl.push({ ...sh[0], baslik: 'YouTube Shorts ×' + sh.length });
+    const satirlar = [...g.gercek.map((x) => ({ ...x, _p: 0 })), ...pl.map((x) => ({ ...x, _p: 1 }))].sort((a, b) => a.saat.localeCompare(b.saat) || (b.uzun ? 1 : 0) - (a.uzun ? 1 : 0));
+    return `<section class="kart gun ${g.bugun ? 'bugun' : ''} ${g.gecmis ? 'gecmis' : ''}"><header><h3>${GUN_AD[g.hafta]}, ${gunYaz(g.tarih)}${g.bugun ? ' <span class="cip tamam">bugün</span>' : ''}</h3>${ozet}</header>
+      <ul>${satirlar.map((x) => satir(x, x._p)).join('') || '<li><span></span><span></span><span class="soluk">Kayıt yok</span><span></span></li>'}</ul></section>`;
+  });
+  // en yakın günler üstte: bugün + gelecek, sonra geçmiş (yeniden eskiye)
+  const bugunVe = takvim.gunler.filter((g) => !g.gecmis), gecmis = takvim.gunler.filter((g) => g.gecmis && g.gercek.length).reverse();
+  const ciz_ = (liste) => liste.map((g) => gunler[takvim.gunler.filter((x) => !x.gecmis || x.gercek.length).indexOf(g)]).join('');
+  return `<h2>Düzenli paylaşımlar</h2><div class="kurallar">${kurallar}</div>
+    <h2>Rehber sırası</h2><div class="rehber-sira">${sira}</div>
+    <p class="soluk k">Otomatik satırlar görevlerin saatidir; o saat geçince yerini gerçekleşen paylaşım (bağlantısıyla) alır. Uzun videolar 🎬 ile gösterilir. Güncelleme: ${tarih(takvim.saat)}.</p>
+    <h2>Bugün ve önümüzdeki günler</h2>${ciz_(bugunVe)}
+    <h2>Geçmiş günler</h2>${ciz_(gecmis) || '<div class="bos">Kayıt yok</div>'}`;
 }
 
 // ---------------------------------------------------------------- Instagram
