@@ -315,6 +315,12 @@ function hizliVeri(u, c, p) { // TikTok/Reddit tek dokunuş paylaşımı için
   const ek = p === 'reddit' ? { metin: m[0].baslik, topluluk: m[0].topluluk } : { metin: m.aciklama || '' };
   return { ...ek, platform: p, video, uygulama: u.id, icerik: c.id, ad: u.id + '-' + c.id + '.mp4' };
 }
+function videoTarih(id) { // içerik kimliği 2026-12-06-0240-… → " · video: 6 Ara 02:40"
+  const m = String(id).match(/^(d{4})-(dd)-(dd)(?:-(dd)(dd))?/);
+  if (!m) return '';
+  const ay = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'][+m[2] - 1];
+  return ' · video: ' + (+m[3]) + ' ' + ay + (m[4] ? ' ' + m[4] + ':' + m[5] : '');
+}
 function planGrupla(plan) { // aynı günün otomatik Shorts dilimleri tek satır
   const pl = plan.filter((x) => x.kural !== 'shorts'), sh = plan.filter((x) => x.kural === 'shorts');
   if (sh.length) pl.push({ ...sh[0], baslik: 'YouTube Shorts ×' + sh.length + ' (' + sh.map((x) => x.saat).join(', ') + ')' });
@@ -338,7 +344,7 @@ function bugunCiz() {
     if (b.tur === 'onay') return `<li><span class="ik">🎬</span><span class="gov"><b>Onay bekliyor:</b> ${k(b.baslik)}<small>${k(b.metin)}</small></span></li>`;
     const u = veri.uygulamalar.find((x) => x.id === b.uygulama), c = u && u.icerikler.find((x) => x.id === b.icerik);
     const dugme = b.platformlar.map((p) => { const v = c && hizliVeri(u, c, p); const isaret = `<button class="dugme kucuk" data-isaretle='${k(JSON.stringify({ uygulama: b.uygulama, icerik: b.icerik, platform: p, ad: b.ad + ' · ' + b.baslik }))}'>✓ ${PLATFORM[p].ad}'${p === 'tiktok' ? 'ta' : 'te'} paylaştım</button>`; return (v ? `<button class="dugme kucuk ana" data-hizli='${k(JSON.stringify(v))}'>${PLATFORM[p].ad} ↗</button>` : '') + isaret; }).join('');
-    return `<li><span class="ik">✋</span><span class="gov">${k(b.ad)} · ${k(b.baslik)}<small>Elle paylaşılacak: ${b.platformlar.map((p) => PLATFORM[p].ad).join(', ')} · <a href="#uygulamalar/${k(b.uygulama)}">metinler</a></small></span><span class="sag">${dugme}</span></li>`;
+    return `<li><span class="ik">✋</span><span class="gov">${k(b.ad)} · ${k(b.baslik)}<small>Elle paylaşılacak: ${b.platformlar.map((p) => PLATFORM[p].ad).join(', ')}${videoTarih(b.icerik)} · <a href="#uygulamalar/${k(b.uygulama)}">metinler</a></small></span><span class="sag">${dugme}</span></li>`;
   }).join('') || '<li class="bos-satir">Senden beklenen bir şey yok ✓</li>';
   const uyari = ozet.uyarilar.map((x) => `<li><span class="ik">${UYARI_IK[x.tur] || '•'}</span><span class="gov">${k(x.metin)}${x.zaman ? `<small>${k(x.kaynak || '')} · ${tarih(x.zaman)}</small>` : ''}</span></li>`).join('') || '<li class="bos-satir">Uyarı yok, botlar düzgün çalışıyor ✓</li>';
   const kalan = planGrupla(ozet.bugun.plan).map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}<small>${x.saat} · ${x.durum === 'hazirlaniyor' ? 'hazırlanacak' : 'otomatik'}</small></span></li>`).join('') || '<li class="bos-satir">Bugünün paylaşımları bitti</li>';
