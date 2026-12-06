@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Sosyal Panel · BeScript</title>
-<link rel="icon" href="/favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<meta name="theme-color" content="#2f5d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sosyal Panel">
 <style>
 :root {
   --zemin: #f4f2ec; --kart: #fff; --cizgi: #e3dfd4; --yazi: #1d2119; --soluk: #6b6f63;
@@ -113,6 +118,49 @@ td.sayi, th.sayi { text-align: right; font-variant-numeric: tabular-nums; }
 .isler details pre { font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; margin: 6px 0 0; color: var(--soluk); max-height: 200px; overflow: auto; }
 .cip.calisiyor { background: var(--uyari-acik); color: var(--uyari); border-color: transparent; }
 .cip.hata { background: color-mix(in srgb, var(--hata) 15%, transparent); color: var(--hata); border-color: transparent; }
+/* menü: geniş ekranda üstte sekme, telefonda altta uygulama menüsü */
+.menu { display: flex; gap: 4px; }
+.ust-menu { padding: 8px 0 0; }
+.menu-ogesi { display: inline-flex; gap: 6px; align-items: center; padding: 8px 12px 10px; border-bottom: 2px solid transparent; color: var(--soluk); text-decoration: none; font-weight: 500; white-space: nowrap; }
+.menu-ogesi[aria-current="page"] { color: var(--yazi); border-color: var(--vurgu); font-weight: 600; }
+.alt-menu { display: none; }
+.logo { width: 26px; height: 26px; border-radius: 7px; vertical-align: -7px; margin-right: 8px; }
+@media (max-width: 760px) {
+  .ust-menu { display: none; }
+  header.ust .kap { padding-bottom: 10px; }
+  .alt-menu { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--kart); border-top: 1px solid var(--cizgi);
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); justify-content: space-around; }
+  .alt-menu .menu-ogesi { flex-direction: column; gap: 1px; font-size: 11.5px; padding: 6px 2px; border: 0; flex: 1; justify-content: center; }
+  .alt-menu .menu-ogesi .mi { font-size: 21px; line-height: 1.1; }
+  .alt-menu .menu-ogesi[aria-current="page"] { color: var(--vurgu); font-weight: 700; }
+  .kap { padding-bottom: 100px; }
+  .bildirim { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .olcu-satir { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .olcu { padding: 10px; } .olcu b { font-size: 20px; } .olcu span { font-size: 12px; }
+}
+.uyg-sec { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 4px; scrollbar-width: none; }
+.uyg-sec::-webkit-scrollbar { display: none; }
+.uyg-sec a { display: inline-flex; gap: 8px; align-items: center; padding: 7px 12px; border: 1px solid var(--cizgi); border-radius: 999px; background: var(--kart);
+  color: var(--yazi); text-decoration: none; white-space: nowrap; font-size: 14px; }
+.uyg-sec a[aria-current="true"] { border-color: var(--vurgu); background: var(--vurgu-acik); color: var(--vurgu); font-weight: 600; }
+.uyg-sec img { width: 22px; height: 22px; border-radius: 6px; }
+.iki-sutun { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; align-items: start; }
+@media (max-width: 860px) { .iki-sutun { grid-template-columns: 1fr; } }
+.liste { list-style: none; margin: 0; padding: 2px 0; }
+.liste li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-top: 1px solid var(--cizgi); font-size: 14px; }
+.liste li:first-child { border-top: 0; }
+.liste .ik { flex: none; width: 22px; text-align: center; }
+.liste .gov { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.liste .gov small { display: block; color: var(--soluk); font-size: 12.5px; margin-top: 2px; }
+.liste .sag { flex: none; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.liste li.bos-satir { color: var(--soluk); justify-content: center; }
+.olcu.tamam b { color: var(--vurgu); }
+.olcu b small { font-size: 15px; color: var(--soluk); font-weight: 500; }
+.isaretler { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.bolum-not { margin: -4px 0 10px; }
+.bildirim-kart { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 14px; margin-top: 12px; }
+details.kapali { margin-top: 14px; }
+details.kapali > summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 /* takvim */
 .kurallar { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 12px; }
 .kural { padding: 12px 14px; }
@@ -154,8 +202,20 @@ const PLATFORM = {
   reddit: { ad: 'Reddit', renk: '#ff4500', kisa: 'R' },
 };
 let jeton = localStorage.getItem('sosyal-jeton') || '';
-let veri = null, ig = null, takvim = null, isler = [], isZaman = null;
-let sekme = location.hash.slice(1) || 'genel';
+let veri = null, ig = null, takvim = null, ozet = null, isler = [], isZaman = null;
+let bildirimDurum = 'bilinmiyor';
+/* adres: #bugun · #takvim · #uygulamalar/<id> · #istatistik (eski #genel, #instagram ve #<uygulama> da çalışır) */
+function rotaOku() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'bugun';
+  const eski = { genel: 'bugun', instagram: 'istatistik' };
+  if (eski[h]) return { bolum: eski[h] };
+  const [b, id] = h.split('/');
+  if (['bugun', 'takvim', 'istatistik'].includes(b)) return { bolum: b };
+  if (b === 'uygulamalar') return { bolum: 'uygulamalar', id };
+  return { bolum: 'uygulamalar', id: b };
+}
+let rota = rotaOku();
+let sekme = rota.bolum;
 const kok = document.getElementById('kok');
 
 const k = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -164,7 +224,15 @@ const mb = (b) => (b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).to
 function bildir(m) { const b = document.getElementById('bildirim'); b.textContent = m; b.classList.add('acik'); clearTimeout(bildir.z); bildir.z = setTimeout(() => b.classList.remove('acik'), 1600); }
 
 async function api(yol, secenek = {}) {
-  const c = await fetch(API + yol, { ...secenek, headers: { 'Content-Type': 'application/json', ...(jeton ? { Authorization: 'Bearer ' + jeton } : {}) } });
+  const okuma = !secenek.method || secenek.method === 'GET';
+  let c;
+  try { c = await fetch(API + yol, { ...secenek, headers: { 'Content-Type': 'application/json', ...(jeton ? { Authorization: 'Bearer ' + jeton } : {}) } }); }
+  catch (e) { // ağ yok: son alınan veri (yalnız okuma)
+    const eski = okuma && localStorage.getItem('sosyal-onbellek:' + yol);
+    if (eski) { bildir('Çevrimdışı: son alınan veri gösteriliyor'); return JSON.parse(eski); }
+    throw e;
+  }
+  if (c.ok && okuma && yol !== '/isler') { const kopya = c.clone(); kopya.text().then((t) => { try { localStorage.setItem('sosyal-onbellek:' + yol, t); } catch (e) { /* yer yok */ } }); }
   const v = await c.json().catch(() => ({}));
   if (c.status === 401 && yol !== '/giris') { cikis(); throw new Error('Oturum kapandı'); }
   if (!c.ok) throw new Error(v.hata || 'Sunucu hatası (' + c.status + ')');
@@ -193,57 +261,108 @@ async function yukle() {
   kok.innerHTML = '<div class="bos">Yükleniyor…</div>';
   try { veri = await api('/katalog'); } catch (e) { if (jeton) kok.innerHTML = `<div class="bos">${k(e.message)}</div>`; return; }
   try { isler = (await api('/isler')).isler; } catch (e) { isler = []; }
-  ciz(); isIzle();
-  if (sekme === 'instagram') igYukle();
-  if (sekme === 'takvim') takvimYukle(true);
+  ciz(); isIzle(); bolumYukle();
+}
+function bolumYukle() {
+  if (sekme === 'bugun' || sekme === 'istatistik') ozetYukle();
+  if (sekme === 'takvim') takvimYukle();
+  if (sekme === 'istatistik') igYukle();
+}
+async function ozetYukle(zorla) {
+  if (ozet && !zorla) return;
+  try { ozet = await api('/ozet'); } catch (e) { ozet = { hataTam: e.message }; }
+  if (sekme === 'bugun' || sekme === 'istatistik') ciz();
 }
 async function igYukle(zorla) {
   if (ig && !zorla) return;
   try { ig = await api('/instagram'); } catch (e) { ig = { hataTam: e.message }; }
-  if (sekme === 'instagram') ciz();
+  if (sekme === 'istatistik') ciz();
 }
-window.addEventListener('hashchange', () => { sekme = location.hash.slice(1) || 'genel'; ciz(); if (sekme === 'instagram') igYukle(); if (sekme === 'takvim') takvimYukle(); });
 async function takvimYukle(zorla) {
   if (takvim && !zorla) return;
   try { takvim = await api('/takvim'); } catch (e) { takvim = { hataTam: e.message }; }
   if (sekme === 'takvim') ciz();
 }
+window.addEventListener('hashchange', () => { rota = rotaOku(); sekme = rota.bolum; ciz(); bolumYukle(); window.scrollTo(0, 0); });
 
+const BOLUMLER = [['bugun', 'Bugün', '🏠'], ['takvim', 'Takvim', '📅'], ['uygulamalar', 'Uygulamalar', '📱'], ['istatistik', 'İstatistik', '📊']];
 function ciz() {
-  const sekmeler = [['genel', 'Genel', null], ['takvim', '📅 Takvim', null], ...veri.uygulamalar.map((u) => [u.id, u.ad.split(':')[0], u.ikon]), ['instagram', 'Instagram · Kelimece', null]];
+  const menu = BOLUMLER.map(([id, ad, ikon]) => `<a href="#${id}" class="menu-ogesi" aria-current="${id === sekme ? 'page' : 'false'}"><span class="mi">${ikon}</span><span>${ad}</span></a>`).join('');
   kok.innerHTML = `<header class="ust"><div class="kap">
-      <div class="baslik-satir"><h1>Sosyal Panel</h1><div class="serit"><button class="dugme kucuk" id="yenile">Yenile</button><button class="dugme kucuk" id="cikis">Çıkış</button></div></div>
-      <nav class="sekmeler" role="tablist">${sekmeler.map(([id, ad, ikon]) => `<a class="sekme" role="tab" href="#${id}" aria-selected="${id === sekme}">${ikon ? `<img src="${API + ikon}" alt="">` : ''}${k(ad)}</a>`).join('')}</nav>
-    </div></header><main class="kap" id="govde"></main>`;
+      <div class="baslik-satir"><h1><img class="logo" src="ikon-192.png" alt="">Sosyal Panel</h1><div class="serit"><button class="dugme kucuk" id="yenile">Yenile</button><button class="dugme kucuk" id="cikis">Çıkış</button></div></div>
+      <nav class="menu ust-menu">${menu}</nav></div></header><main class="kap" id="govde"></main><nav class="menu alt-menu">${menu}</nav>`;
   document.getElementById('cikis').onclick = cikis;
-  document.getElementById('yenile').onclick = () => { ig = null; takvim = null; yukle(); };
+  document.getElementById('yenile').onclick = () => { ig = null; takvim = null; ozet = null; yukle(); };
   const g = document.getElementById('govde');
-  if (sekme === 'genel') g.innerHTML = genelCiz();
+  if (sekme === 'bugun') g.innerHTML = bugunCiz();
   else if (sekme === 'takvim') g.innerHTML = takvimCiz();
-  else if (sekme === 'instagram') g.innerHTML = igCiz();
-  else { const u = veri.uygulamalar.find((x) => x.id === sekme); g.innerHTML = u ? uygCiz(u) : '<div class="bos">Bulunamadı</div>'; }
+  else if (sekme === 'istatistik') g.innerHTML = istatistikCiz();
+  else g.innerHTML = uygulamalarCiz();
   baglaOlaylar(g);
 }
 
-// ---------------------------------------------------------------- genel
-function genelCiz() {
-  const satirlar = veri.uygulamalar.flatMap((u) => u.icerikler.map((c) => ({ u, c })));
-  const sayi = satirlar.length;
-  const paylasim = satirlar.reduce((t, { c }) => t + (c.paylasimlar || []).length, 0);
-  const bekleyen = satirlar.filter(({ u, c }) => u.durum !== 'kilitli' && Object.keys(c.metinler || {}).some((p) => !(c.paylasimlar || []).some((x) => x.platform === p))).length;
-  return `<div class="olcu-satir">
-      <div class="kart olcu"><b>${veri.uygulamalar.length}</b><span>uygulama</span></div>
-      <div class="kart olcu"><b>${sayi}</b><span>içerik (video + HTML5)</span></div>
-      <div class="kart olcu"><b>${paylasim}</b><span>paylaşım kaydı</span></div>
-      <div class="kart olcu"><b>${bekleyen}</b><span>paylaşılmayı bekleyen içerik</span></div>
-    </div>
-    <h2>Nerede paylaşıldı?</h2>
-    <div class="kart tablo-kap"><table class="matris"><thead><tr><th>İçerik</th>${Object.values(PLATFORM).map((p) => `<th class="hucre">${p.kisa}</th>`).join('')}</tr></thead><tbody>
-    ${satirlar.length ? satirlar.map(({ u, c }) => `<tr><td><a href="#${u.id}">${k(u.ad.split(':')[0])}</a> · ${k(c.baslik)} <span class="soluk k">${c.tur === 'video' ? 'video' : 'HTML5'} · ${c.dil.toUpperCase()}</span>${u.durum === 'kilitli' ? ' <span class="cip uyari">kilitli</span>' : ''}</td>
-      ${Object.keys(PLATFORM).map((p) => { const var_ = c.metinler && c.metinler[p]; const n = (c.paylasimlar || []).filter((x) => x.platform === p).length; return `<td class="hucre">${!var_ ? '<span class="soluk">–</span>' : n ? `<span class="cip tamam">✓${n > 1 ? ' ' + n : ''}</span>` : '<span class="soluk">○</span>'}</td>`; }).join('')}</tr>`).join('')
-      : `<tr><td colspan="6" class="bos">Henüz içerik yok</td></tr>`}
+// ---------------------------------------------------------------- Bugün
+const UYARI_IK = { hata: '⛔', stok: '📦', gecikme: '⏱' };
+const OTO = ['youtube', 'instagram', 'facebook'];
+function hizliVeri(u, c, p) { // TikTok/Reddit tek dokunuş paylaşımı için
+  const video = c.adresler && c.adresler.video ? API + c.adresler.video.adres : '';
+  const m = (c.metinler || {})[p];
+  if (!video || !m) return null;
+  const ek = p === 'reddit' ? { metin: m[0].baslik, topluluk: m[0].topluluk } : { metin: m.aciklama || '' };
+  return { ...ek, platform: p, video, uygulama: u.id, icerik: c.id, ad: u.id + '-' + c.id + '.mp4' };
+}
+function planGrupla(plan) { // aynı günün otomatik Shorts dilimleri tek satır
+  const pl = plan.filter((x) => x.kural !== 'shorts'), sh = plan.filter((x) => x.kural === 'shorts');
+  if (sh.length) pl.push({ ...sh[0], baslik: 'YouTube Shorts ×' + sh.length + ' (' + sh.map((x) => x.saat).join(', ') + ')' });
+  return pl.sort((a, b) => a.saat.localeCompare(b.saat));
+}
+function bildirimKart() {
+  if (bildirimDurum === 'yok') return `<div class="kart bildirim-kart"><span>🔕 Bu tarayıcı bildirim desteklemiyor. Paneli Chrome'dan <b>uygulama olarak yükleyince</b> bildirim açılabilir.</span></div>`;
+  if (bildirimDurum === 'acik') return `<div class="kart bildirim-kart"><span>🔔 <b>Bildirimler açık:</b> bot hatası, onay bekleyen video ve her akşam 21:00'de günün özeti.</span><span class="serit"><button class="dugme kucuk" data-is="bildirim-dene">Deneme gönder</button><button class="dugme kucuk" data-is="bildirim-kapat">Kapat</button></span></div>`;
+  if (bildirimDurum === 'kapali') return `<div class="kart bildirim-kart"><span>🔔 Bot hatası ve onay bekleyen videolar için <b>telefona bildirim</b> al.</span><button class="dugme ana" data-is="bildirim-ac">Bildirimleri aç</button></div>`;
+  return '';
+}
+function bugunCiz() {
+  if (!ozet) return '<div class="bos">Yükleniyor…</div>';
+  if (ozet.hataTam) return `<div class="bos">${k(ozet.hataTam)}</div>`;
+  const o = ozet.bugun.ozet || {};
+  const hs = ozet.stok.filter((x) => x.instagram != null).length || 4;
+  const sayac = (ad, n, hedef) => `<div class="kart olcu ${n >= hedef ? 'tamam' : ''}"><b>${n}<small>/${hedef}</small></b><span>${ad}</span></div>`;
+  const uzunBugun = ozet.bugun.gercek.filter((x) => x.uzun && x.durum !== 'kaldirildi').length + ozet.bugun.plan.filter((x) => x.uzun).length;
+  // senden beklenenler
+  const bekle = ozet.bekleyenler.map((b) => {
+    if (b.tur === 'onay') return `<li><span class="ik">🎬</span><span class="gov"><b>Onay bekliyor:</b> ${k(b.baslik)}<small>${k(b.metin)}</small></span></li>`;
+    const u = veri.uygulamalar.find((x) => x.id === b.uygulama), c = u && u.icerikler.find((x) => x.id === b.icerik);
+    const dugme = b.platformlar.map((p) => { const v = c && hizliVeri(u, c, p); return v ? `<button class="dugme kucuk ana" data-hizli='${k(JSON.stringify(v))}'>${PLATFORM[p].ad} ↗</button>` : ''; }).join('');
+    return `<li><span class="ik">✋</span><span class="gov">${k(b.ad)} · ${k(b.baslik)}<small>Elle paylaşılacak: ${b.platformlar.map((p) => PLATFORM[p].ad).join(', ')} · <a href="#uygulamalar/${k(b.uygulama)}">metinler</a></small></span><span class="sag">${dugme}</span></li>`;
+  }).join('') || '<li class="bos-satir">Senden beklenen bir şey yok ✓</li>';
+  const uyari = ozet.uyarilar.map((x) => `<li><span class="ik">${UYARI_IK[x.tur] || '•'}</span><span class="gov">${k(x.metin)}${x.zaman ? `<small>${k(x.kaynak || '')} · ${tarih(x.zaman)}</small>` : ''}</span></li>`).join('') || '<li class="bos-satir">Uyarı yok, botlar düzgün çalışıyor ✓</li>';
+  const kalan = planGrupla(ozet.bugun.plan).map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}<small>${x.saat} · ${x.durum === 'hazirlaniyor' ? 'hazırlanacak' : 'otomatik'}</small></span></li>`).join('') || '<li class="bos-satir">Bugünün paylaşımları bitti</li>';
+  const yapilan = ozet.bugun.gercek.slice().reverse().map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}<small>${x.saat}${x.durum === 'kaldirildi' ? ' · kaldırıldı' : x.durum === 'zamanlandi' ? ' · zamanlandı' : ''}</small></span>${x.adres ? `<span class="sag"><a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a></span>` : ''}</li>`).join('') || '<li class="bos-satir">Bugün henüz paylaşım yok</li>';
+  return `<div class="olcu-satir">${sayac('YouTube Shorts', o.shorts || 0, 5)}${sayac('Instagram Reels', o.reelsIg || 0, hs)}${sayac('Facebook Reels', o.reelsFb || 0, hs)}${sayac('Kelimece Reels', o.kelimece || 0, 1)}
+      <div class="kart olcu"><b>${uzunBugun}</b><span>uzun video bugün</span></div></div>
+    ${bildirimKart()}
+    <div class="iki-sutun"><div>
+      <h2>Senden beklenenler</h2><div class="kart"><ul class="liste">${bekle}</ul></div>
+      <h2>Uyarılar <span class="soluk k">son 24 saat</span></h2><div class="kart"><ul class="liste">${uyari}</ul></div>
+    </div><div>
+      <h2>Bugün sırada</h2><div class="kart"><ul class="liste">${kalan}</ul></div>
+      <h2>Bugün paylaşılanlar</h2><div class="kart"><ul class="liste">${yapilan}</ul></div>
+    </div></div>
+    <p class="soluk k">Meta (Instagram + Facebook) ve YouTube paylaşımlarını botlar yapar; videolar da otomatik üretilir. Güncelleme: ${tarih(ozet.saat)}.</p>`;
+}
+
+// ---------------------------------------------------------------- İstatistik
+function istatistikCiz() {
+  const uzun = ozet && !ozet.hataTam ? ozet.uzun.slice().reverse() : [];
+  const stok = ozet && !ozet.hataTam ? ozet.stok : [];
+  return `<h2>YouTube uzun videolar</h2><div class="kart"><ul class="liste">${uzun.map((x) => `<li><span class="ik">🎬</span><span class="gov">${k(x.baslik)}<small>${tarih(x.t)} · ${x.durum === 'zamanlandi' ? 'zamanlandı' : x.durum === 'yayinda' ? 'yayında' : k(x.durum)}</small></span>${x.adres ? `<span class="sag"><a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a></span>` : ''}</li>`).join('') || '<li class="bos-satir">Son 6 gün içinde uzun video yok</li>'}</ul></div>
+    <h2>Video stoğu <span class="soluk k">paylaşılmayı bekleyen</span></h2>
+    <div class="kart tablo-kap"><table><thead><tr><th>Uygulama</th><th class="sayi">YouTube</th><th class="sayi">Instagram + Facebook</th></tr></thead><tbody>
+      ${stok.map((x) => `<tr><td><a href="#uygulamalar/${k(x.uygulama)}">${k(x.ad)}</a></td><td class="sayi">${x.youtube}</td><td class="sayi">${x.instagram ?? '<span class="soluk">–</span>'}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="soluk k">✓ paylaşıldı · ○ metni hazır, paylaşılmadı · – bu platform için metin yok. Ayrıntı ve kopyalama için uygulama sekmesine geç.</p>`;
+    <p class="soluk k">Stok 3'ün altına inince yeni video otomatik üretilir.</p>
+    <h2>Instagram · Kelimece</h2>${igCiz()}`;
 }
 
 // ---------------------------------------------------------------- video üretimi
@@ -267,21 +386,39 @@ function isIzle() {
     const onceki = isler.filter((i) => i.durum === 'bitti').length;
     try { isler = (await api('/isler')).isler; } catch (e) { return isIzle(); }
     if (isler.filter((i) => i.durum === 'bitti').length !== onceki) { veri = await api('/katalog'); bildir('Yeni video hazır'); }
-    if (sekme !== 'genel' && sekme !== 'instagram' && !document.querySelector('details[open], input:focus')) ciz();
+    if (sekme === 'uygulamalar' && !document.querySelector('details[open], input:focus')) ciz();
     isIzle();
   }, 4000);
 }
 
 // ---------------------------------------------------------------- uygulama
+function uygulamalarCiz() {
+  const id = rota.id && veri.uygulamalar.some((u) => u.id === rota.id) ? rota.id : veri.uygulamalar[0].id;
+  const secici = `<nav class="uyg-sec">${veri.uygulamalar.map((u) => `<a href="#uygulamalar/${u.id}" aria-current="${u.id === id}">${u.ikon ? `<img src="${API + u.ikon}" alt="">` : ''}${k(u.ad.split(':')[0])}</a>`).join('')}</nav>`;
+  return secici + uygCiz(veri.uygulamalar.find((u) => u.id === id));
+}
 function uygCiz(u) {
   const kilit = u.durum === 'kilitli';
+  const videolar = u.icerikler.filter((c) => c.tur === 'video');
+  const gizli = videolar.filter((c) => c.durum === 'gizli');
+  const acik = videolar.filter((c) => c.durum !== 'gizli');
+  const otoVar = (c) => (c.paylasimlar || []).some((x) => OTO.includes(x.platform));
+  const sirada = acik.filter((c) => !otoVar(c)), paylasilan = acik.filter(otoVar);
+  const html5 = u.icerikler.filter((c) => c.tur !== 'video');
+  const ilk = paylasilan.slice(0, 6), kalan = paylasilan.slice(6);
   return `<div class="kart uyg-bas">${u.ikon ? `<img src="${API + u.ikon}" alt="">` : ''}<div><h2>${k(u.ad)}</h2><div class="soluk">${k(u.tanim || '')}</div>
       <div class="serit baglar">${u.indir ? `<button class="dugme kucuk" data-kopyala="${k(u.indir)}">İndirme bağlantısını kopyala</button>` : ''}
       ${u.play ? `<a class="dugme kucuk" href="${k(u.play)}" target="_blank" rel="noopener">Google Play ↗</a>` : ''}
       ${u.appstore ? `<a class="dugme kucuk" href="${k(u.appstore)}" target="_blank" rel="noopener">App Store ↗</a>` : u.appstoreNot ? `<span class="cip">${k(u.appstoreNot)}</span>` : ''}</div></div></div>
-    ${kilit ? `<div class="uyari-kutu"><b>Kilitli: paylaşma.</b> ${k(u.kilitNedeni || '')}</div>` : ''}
+    ${kilit ? `<div class="uyari-kutu"><b>Kilitli:</b> ${k(u.kilitNedeni || '')} Botlar yalnız "Yakında" videolarını paylaşır.</div>` : ''}
     ${uretCiz(u)}
-    ${u.icerikler.length ? u.icerikler.map((c) => icerikCiz(u, c)).join('') : '<div class="kart bos" style="margin-top:14px">Bu uygulama için içerik hazırlanıyor.</div>'}`;
+    <h2>Sırada <span class="soluk k">${sirada.length} video</span></h2><p class="soluk k bolum-not">Botlar bunları sırayla YouTube'a ve Instagram + Facebook'a koyar.</p>
+    ${sirada.map((c) => icerikCiz(u, c)).join('') || '<div class="kart bos">Sırada video yok; stok azalınca otomatik üretilir.</div>'}
+    <h2>Paylaşılanlar <span class="soluk k">${paylasilan.length} video</span></h2>
+    ${ilk.map((c) => icerikCiz(u, c)).join('') || '<div class="kart bos">Henüz paylaşılan yok.</div>'}
+    ${kalan.length ? `<details class="kapali"><summary>Daha eski ${kalan.length} video</summary>${kalan.map((c) => icerikCiz(u, c)).join('')}</details>` : ''}
+    ${html5.length ? `<details class="kapali"><summary>Reklam dosyaları (HTML5 oynanabilir) · ${html5.length}</summary>${html5.map((c) => icerikCiz(u, c)).join('')}</details>` : ''}
+    ${gizli.length ? `<details class="kapali"><summary>Gizlenen / kaldırılan videolar · ${gizli.length}</summary>${gizli.map((c) => icerikCiz(u, c)).join('')}</details>` : ''}`;
 }
 function icerikCiz(u, c) {
   const kilit = u.durum === 'kilitli' && !c.yakinda; // Yakında videosu kilitliyken de paylaşılabilir
@@ -290,8 +427,7 @@ function icerikCiz(u, c) {
   let medya = '';
   if (c.tur === 'video' && a.video) {
     medya = `<div class="oynat-kapak" data-video="${API + a.video.adres}">${a.kapak ? `<img src="${API + a.kapak.adres}" alt="" loading="lazy">` : '<div style="aspect-ratio:9/16;background:#000;border-radius:12px"></div>'}<span>▶</span></div>
-      <div class="indirler"><a class="dugme ana" href="${API + a.video.adres}&indir=${indirAd('', 'mp4')}">Videoyu indir · ${mb(a.video.boyut)}</a>
-      ${a.kapak ? `<a class="dugme" href="${API + a.kapak.adres}&indir=${indirAd('kapak', 'png')}">Kapak görselini indir</a>` : ''}</div>`;
+      <div class="indirler"><a class="dugme" href="${API + a.video.adres}&indir=${indirAd('', 'mp4')}">Videoyu indir · ${mb(a.video.boyut)}</a></div>`;
   } else if (c.tur === 'oynanabilir') {
     const on = a.meta || a.onizleme;
     medya = `${on ? `<div class="oynat-kapak" data-html="${API + on.adres}"><div style="aspect-ratio:9/16;background:var(--vurgu-acik);border-radius:12px;display:grid;place-items:center;color:var(--vurgu);font-weight:600">Oynanabilir reklamı dene</div><span style="color:var(--vurgu);text-shadow:none">▶</span></div>` : ''}
@@ -300,12 +436,20 @@ function icerikCiz(u, c) {
       ${a.video ? `<a class="dugme" href="${API + a.video.adres}&indir=${indirAd('', 'mp4')}">Önizleme videosu</a>` : ''}</div>`;
   }
   const metinler = c.metinler || {};
-  const platformlar = Object.keys(PLATFORM).filter((p) => metinler[p]);
+  const kayit = c.paylasimlar || [];
+  // otomatik platformlar: yalnız durum işareti (bağlantılı); metinler kapalı bölmede
+  const isaret = c.tur === 'video' ? OTO.map((p) => { const x = kayit.filter((y) => y.platform === p).pop();
+    return x ? (x.adres ? `<a class="cip tamam" href="${k(x.adres)}" target="_blank" rel="noopener">✓ ${PLATFORM[p].kisa} · ${tarih(x.tarih)} ↗</a>` : `<span class="cip tamam">✓ ${PLATFORM[p].kisa}</span>`)
+      : c.durum === 'gizli' ? '' : `<span class="cip plan">○ ${PLATFORM[p].kisa} sırada</span>`; }).join('') : '';
+  const otoMetin = OTO.filter((p) => metinler[p]);
+  const elle = ['tiktok', 'reddit'].filter((p) => metinler[p]);
   return `<section class="kart icerik"><div class="medya">${medya}</div><div>
       <div class="serit"><h3 style="margin:0">${k(c.baslik)}</h3><span class="cip">${c.tur === 'video' ? 'Video' : 'HTML5 reklam'}</span><span class="cip">${k(c.dil).toUpperCase()}</span><span class="soluk k">${k(c.olusturma || '')}</span></div>
+      ${isaret ? `<div class="isaretler">${isaret}</div>` : ''}
       ${c.cevap ? `<div class="soluk k" style="margin-top:6px">Cevap (yalnız sen görürsün): <b>${k(c.cevap)}</b></div>` : ''}
       ${c.not ? `<div class="soluk k" style="margin-top:6px">${k(c.not)}</div>` : ''}
-      ${platformlar.map((p) => platformCiz(u, c, p, kilit)).join('')}
+      ${otoMetin.length ? `<details class="platform"><summary><span class="pl-ad">Otomatik paylaşım metinleri</span><span class="cip">${otoMetin.map((p) => PLATFORM[p].kisa).join(' · ')}</span></summary><div class="ic">${otoMetin.map((p) => `<div class="metin-kutu"><div class="ust-s"><span class="etiket">${plIkon(p)} ${PLATFORM[p].ad}</span></div>${Object.entries(metinler[p]).map(([ad, metin]) => alan({ aciklama: 'Açıklama', baslik: 'Başlık' }[ad] || ad, typeof metin === 'string' ? metin : JSON.stringify(metin), false)).join('')}</div>`).join('')}</div></details>` : ''}
+      ${c.durum === 'gizli' ? '' : elle.map((p) => platformCiz(u, c, p, kilit)).join('')}
       ${c.reklam ? reklamCiz(c.reklam) : ''}
     </div></section>`;
 }
@@ -323,7 +467,7 @@ function platformCiz(u, c, p, kilit) {
       ${alan('Başlık', r.baslik, kilit)}${alan('Gövde', r.govde, kilit)}${r.ilkYorum ? alan('İlk yorum (bağlantı)', r.ilkYorum, kilit) : ''}</div>`).join('') + '<p class="soluk k">Videoyu Reddit\'e yükle (Paylaş: başlık panoya kopyalanır; telefonda video paylaşım menüsüyle Reddit uygulamasına gider, bilgisayarda video iner ve gönderi sayfası açılır). Bağlantıyı ilk yoruma yaz. Topluluğun tanıtım kuralına bak.</p>';
   else ic = (p === 'tiktok' && video && !kilit ? `<div class="serit" style="margin-bottom:8px">${hizli({ metin: m.aciklama || '' }, "TikTok'ta paylaş ↗")}<span class="soluk k">Açıklama panoya kopyalanır, TikTok'ta yapıştır.</span></div>` : '') +
     Object.entries(m).map(([ad, metin]) => alan({ aciklama: 'Açıklama', baslik: 'Başlık' }[ad] || ad, metin, kilit)).join('');
-  return `<details class="platform"><summary><span class="pl-ad"><span class="pl-ikon" style="background:${pl.renk}">${pl.kisa}</span>${pl.ad}</span>
+  return `<details class="platform"><summary><span class="pl-ad"><span class="pl-ikon" style="background:${pl.renk}">${pl.kisa}</span>${pl.ad} <span class="soluk k">· elle</span></span>
       ${kayit.length ? `<span class="cip tamam">Paylaşıldı · ${tarih(kayit[kayit.length - 1].tarih)}</span>` : '<span class="cip">Paylaşılmadı</span>'}</summary>
     <div class="ic">${ic}
       ${kayit.length ? `<ul class="kayitlar">${kayit.map((x) => `<li><span class="cip tamam">✓ ${tarih(x.tarih)}</span>${x.adres ? `<a href="${k(x.adres)}" target="_blank" rel="noopener">gönderi ↗</a>` : ''}${x.not ? `<span class="soluk">${k(x.not)}</span>` : ''}<button class="dugme kucuk" data-sil='${k(JSON.stringify({ uygulama: u.id, icerik: c.id, tarih: x.tarih }))}'>Kaldır</button></li>`).join('')}</ul>` : ''}
@@ -355,8 +499,7 @@ function takvimCiz() {
       return `<li class="${plan ? 'plan' : ''} ${x.uzun ? 'uzun' : ''}"><span class="saat">${x.saat}</span>${plIkon(x.platform)}<span class="ad" title="${k(x.baslik)}">${x.uzun ? '🎬 ' : ''}${k(x.baslik)}</span>${x.adres ? `<a class="cip ${sinif}" href="${k(x.adres)}" target="_blank" rel="noopener">${ad} ↗</a>` : `<span class="cip ${sinif}">${ad}</span>`}</li>`; };
     // aynı saatteki otomatik Shorts dilimleri ve Reels tek satırda kalsın
     // planlı Shorts dilimleri tek satır: '10:15–20:15 · YouTube Shorts ×5'
-    const pl = g.plan.filter((x) => x.kural !== 'shorts'), sh = g.plan.filter((x) => x.kural === 'shorts');
-    if (sh.length) pl.push({ ...sh[0], baslik: 'YouTube Shorts ×' + sh.length });
+    const pl = planGrupla(g.plan);
     const satirlar = [...g.gercek.map((x) => ({ ...x, _p: 0 })), ...pl.map((x) => ({ ...x, _p: 1 }))].sort((a, b) => a.saat.localeCompare(b.saat) || (b.uzun ? 1 : 0) - (a.uzun ? 1 : 0));
     return `<section class="kart gun ${g.bugun ? 'bugun' : ''} ${g.gecmis ? 'gecmis' : ''}"><header><h3>${GUN_AD[g.hafta]}, ${gunYaz(g.tarih)}${g.bugun ? ' <span class="cip tamam">bugün</span>' : ''}</h3>${ozet}</header>
       <ul>${satirlar.map((x) => satir(x, x._p)).join('') || '<li><span></span><span></span><span class="soluk">Kayıt yok</span><span></span></li>'}</ul></section>`;
@@ -401,6 +544,12 @@ function igCiz() {
 // ---------------------------------------------------------------- olaylar
 function baglaOlaylar(g) {
   g.addEventListener('click', async (e) => {
+    const is = e.target.closest('[data-is]');
+    if (is) {
+      if (is.dataset.is === 'bildirim-ac') return bildirimAc();
+      if (is.dataset.is === 'bildirim-kapat') return bildirimKapat();
+      if (is.dataset.is === 'bildirim-dene') { try { const v = await api('/bildirim/dene', { method: 'POST', body: '{}' }); bildir(v.gonderilen ? 'Gönderildi, birkaç saniye içinde gelir' : 'Kayıtlı cihaz yok'); } catch (er) { bildir(er.message); } return; }
+    }
     const hz = e.target.closest('[data-hizli]');
     if (hz) return hizliPaylas(JSON.parse(hz.dataset.hizli));
     const kop = e.target.closest('[data-kopyala]');
@@ -449,7 +598,7 @@ async function hizliPaylas(v) {
     try { await navigator.share({ files: [dosya] }); } catch (e) { if (e.name === 'AbortError') return; return bildir('Paylaşılamadı: ' + e.message); }
   } else {
     const sayfa = v.platform === 'tiktok' ? 'https://www.tiktok.com/tiktokstudio/upload'
-      : `https://www.reddit.com/${v.topluluk}/submit/?type=IMAGE&title=${encodeURIComponent(v.metin || '')}`;
+      : `https://www.reddit.com/${v.topluluk}/submit/?title=${encodeURIComponent(v.metin || '')}`;
     window.open(sayfa, '_blank', 'noopener');
     const a = document.createElement('a'); a.href = v.video + '&indir=' + encodeURIComponent(v.ad); a.download = v.ad; document.body.appendChild(a); a.click(); a.remove();
     bildir('Metin kopyalandı, video iniyor');
@@ -474,6 +623,37 @@ async function yenidenAcik() {
   const d = document.querySelectorAll('details.platform');
   acik.forEach((i) => { if (d[i]) d[i].open = true; });
 }
+
+// ---------------------------------------------------------------- bildirim (Web Push) ve kurulabilir uygulama
+const b64Bayt = (s) => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4)); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+async function bildirimKontrol() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { bildirimDurum = 'yok'; }
+  else {
+    try { const r = await navigator.serviceWorker.ready; bildirimDurum = (await r.pushManager.getSubscription()) && Notification.permission === 'granted' ? 'acik' : 'kapali'; }
+    catch (e) { bildirimDurum = 'kapali'; }
+  }
+  if (veri && sekme === 'bugun') ciz();
+}
+async function bildirimAc() {
+  try {
+    if ((await Notification.requestPermission()) !== 'granted') return bildir('Bildirim izni verilmedi');
+    const r = await navigator.serviceWorker.ready;
+    const { anahtar } = await api('/bildirim/anahtar');
+    const a = (await r.pushManager.getSubscription()) || (await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64Bayt(anahtar) }));
+    await api('/bildirim/abone', { method: 'POST', body: JSON.stringify({ abonelik: a.toJSON() }) });
+    bildirimDurum = 'acik'; bildir('Bildirimler açık'); ciz();
+  } catch (e) { bildir('Açılamadı: ' + e.message); }
+}
+async function bildirimKapat() {
+  try {
+    const r = await navigator.serviceWorker.ready; const a = await r.pushManager.getSubscription();
+    if (a) { await api('/bildirim/abone', { method: 'DELETE', body: JSON.stringify({ endpoint: a.endpoint }) }).catch(() => {}); await a.unsubscribe(); }
+  } catch (e) { /* yine de kapalı say */ }
+  bildirimDurum = 'kapali'; bildir('Bildirimler kapatıldı'); ciz();
+}
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').then(bildirimKontrol).catch(() => { bildirimDurum = 'yok'; });
+} else bildirimDurum = 'yok';
 
 if (jeton) yukle(); else girisCiz();
 </script>
