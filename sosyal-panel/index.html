@@ -376,7 +376,8 @@ function istatistikCiz() {
   const gunAd = (t) => new Date(t + 'T12:00:00').toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' });
   const elleHtml = ['tiktok', 'reddit'].map((p) => {
     const liste = elle.filter((x) => x.platform === p);
-    return `<h2>${PLATFORM[p].ad} <span class="soluk k">elle paylaştıkların · son 7 gün · toplam ${liste.length}</span></h2>
+    const profil = { tiktok: 'https://www.tiktok.com/@bescript.yazilim' }[p];
+    return `<h2>${PLATFORM[p].ad} <span class="soluk k">elle paylaştıkların · son 7 gün · toplam ${liste.length}</span>${profil ? ` <a class="dugme kucuk" href="${profil}" target="_blank" rel="noopener">Profil ↗</a>` : ''}</h2>
     <div class="kart tablo-kap"><table><thead><tr>${sayim.map((g) => `<th class="sayi">${gunAd(g.tarih)}</th>`).join('')}</tr></thead><tbody>
       <tr>${sayim.map((g) => `<td class="sayi">${g[p] || '<span class="soluk">0</span>'}</td>`).join('')}</tr></tbody></table></div>
     <div class="kart"><ul class="liste">${liste.map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${k(x.baslik)}<small>${tarih(x.t)}${videoTarih(x.icerik)}</small></span><span class="sag">${x.adres ? `<a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a>` : ''}<button class="dugme kucuk" data-sil='${k(JSON.stringify({ uygulama: x.uygulama, icerik: x.icerik, tarih: x.t }))}'>Geri al</button></span></li>`).join('') || `<li class="bos-satir">Son 7 günde ${PLATFORM[p].ad} paylaşımı işaretlenmemiş</li>`}</ul></div>`;
