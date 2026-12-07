@@ -157,6 +157,10 @@ td.sayi, th.sayi { text-align: right; font-variant-numeric: tabular-nums; }
 .liste li.isaretlendi { background: color-mix(in srgb, var(--vurgu) 12%, transparent); }
 .dugme:disabled { opacity: .55; cursor: default; }
 .isaretlendi [data-isaretle] { opacity: 1; }
+.liste .oynat-kapak.yatay { flex: 1 0 100%; max-width: 560px; }
+.liste .oynat-kapak.yatay img { aspect-ratio: 16/9; width: 100%; object-fit: cover; }
+.liste .rehber-satir video { flex: 1 0 100%; max-width: 560px; aspect-ratio: 16/9; border-radius: 12px; background: #000; }
+.hata-yazi { color: #f87171; }
 .liste li.bos-satir { color: var(--soluk); justify-content: center; }
 .olcu.tamam b { color: var(--vurgu); }
 .olcu b small { font-size: 15px; color: var(--soluk); font-weight: 500; }
@@ -342,13 +346,20 @@ function bugunCiz() {
   const uzunBugun = ozet.bugun.gercek.filter((x) => x.uzun && x.durum !== 'kaldirildi').length + ozet.bugun.plan.filter((x) => x.uzun).length;
   // senden beklenenler
   const satirCiz = (b) => {
-    if (b.tur === 'onay') return `<li><span class="ik">🎬</span><span class="gov"><b>Onay bekliyor:</b> ${k(b.baslik)}<small>${k(b.metin)}</small></span></li>`;
+    if (b.tur === 'onay') {
+      const yayin = b.yayin && Date.parse(b.yayin) > Date.now() + 20 * 60e3 ? 'Onaylarsan ' + tarih(b.yayin) + '’e zamanlanır' : 'Onaylarsan hemen herkese açık yüklenir';
+      const durum = b.durum === 'yukleniyor' ? '<small>⏳ YouTube’a yükleniyor… (birkaç dakika)</small>' : b.durum === 'hata' ? `<small class="hata-yazi">Yükleme olmadı: ${k(b.hata)}</small>` : `<small>${yayin}</small>`;
+      const dugmeler = b.durum === 'yukleniyor' ? '' : `<span class="sag"><button class="dugme kucuk ana" data-rehber-onay="${k(b.klasor)}">✓ Onayla, yükle</button><button class="dugme kucuk" data-rehber-red="${k(b.klasor)}">✕ Reddet</button></span>`;
+      return `<li class="rehber-satir"><span class="ik">🎬</span><span class="gov"><b>Onay bekliyor:</b> ${k(b.baslik)}${durum}</span>
+        <div class="oynat-kapak yatay" data-video="${API + b.video}"><img src="${API + b.kapak}" alt="" loading="lazy"><span>▶</span></div>${dugmeler}</li>`;
+    }
+    if (b.tur === 'duzeltme') return `<li><span class="ik">🛠️</span><span class="gov"><b>Düzeltiliyor:</b> ${k(b.baslik)}<small>Notun: “${k(b.not)}” · Claude senaryoyu düzeltip yeniden kaydedecek; hazır olunca yeniden onayına düşer</small></span></li>`;
     const u = veri.uygulamalar.find((x) => x.id === b.uygulama), c = u && u.icerikler.find((x) => x.id === b.icerik);
     const dugme = b.platformlar.map((p) => { const v = c && hizliVeri(u, c, p); const isaret = `<button class="dugme kucuk" data-isaretle='${k(JSON.stringify({ uygulama: b.uygulama, icerik: b.icerik, platform: p, ad: b.ad + ' · ' + b.baslik }))}'>✓ ${PLATFORM[p].ad}'${p === 'tiktok' ? 'ta' : 'te'} paylaştım</button>`; return (v ? `<button class="dugme kucuk ana" data-hizli='${k(JSON.stringify(v))}'>${PLATFORM[p].ad} ↗</button>` : '') + isaret; }).join('');
     return `<li><span class="ik">✋</span><span class="gov">${k(b.ad)} · ${k(b.baslik)}<small>Elle paylaşılacak: ${b.platformlar.map((p) => PLATFORM[p].ad).join(', ')}${videoTarih(b.icerik)} · <a href="#uygulamalar/${k(b.uygulama)}">metinler</a></small></span><span class="sag">${dugme}</span></li>`;
   };
   const grup = (baslik, liste) => liste.length ? `<h3 class="alt-baslik">${baslik} <span class="soluk k">${liste.length}</span></h3><div class="kart"><ul class="liste">${liste.map(satirCiz).join('')}</ul></div>` : '';
-  const onaylar = ozet.bekleyenler.filter((b) => b.tur === 'onay');
+  const onaylar = ozet.bekleyenler.filter((b) => b.tur === 'onay' || b.tur === 'duzeltme');
   const bekleHtml = (grup('Onay bekleyen', onaylar) + ['tiktok', 'reddit'].map((p) => grup(PLATFORM[p].ad, ozet.bekleyenler.filter((b) => b.tur === 'elle' && b.platformlar.includes(p)))).join(''))
     || '<div class="kart"><ul class="liste"><li class="bos-satir">Senden beklenen bir şey yok ✓</li></ul></div>';
   const uyari = ozet.uyarilar.map((x) => `<li><span class="ik">${UYARI_IK[x.tur] || '•'}</span><span class="gov">${k(x.metin)}${x.zaman ? `<small>${k(x.kaynak || '')} · ${tarih(x.zaman)}</small>` : ''}</span></li>`).join('') || '<li class="bos-satir">Uyarı yok, botlar düzgün çalışıyor ✓</li>';
@@ -588,6 +599,22 @@ function baglaOlaylar(g) {
         bildir(v.ad + ' → ' + PLATFORM[v.platform].ad + ' ✓');
         setTimeout(async () => { try { ozet = await api('/ozet'); } catch (er) { /* sonra */ } await yenidenAcik(); }, 4000);
       } catch (er) { isr.textContent = 'Olmadı, tekrar dene'; satir.querySelectorAll('button').forEach((d) => { d.disabled = false; }); bildir(er.message); }
+      return;
+    }
+    const ro = e.target.closest('[data-rehber-onay]');
+    if (ro) {
+      if (!confirm('Video YouTube’a yüklensin mi? (Rehber ve uygulama listelerine, kapakla)')) return;
+      ro.disabled = true; ro.textContent = 'Başlatılıyor…';
+      try { await api('/rehber/onayla', { method: 'POST', body: JSON.stringify({ klasor: ro.dataset.rehberOnay }) }); bildir('Yükleme başladı'); ozet = await api('/ozet'); await yenidenAcik(); }
+      catch (er) { ro.disabled = false; ro.textContent = '✓ Onayla, yükle'; bildir(er.message); }
+      return;
+    }
+    const rr = e.target.closest('[data-rehber-red]');
+    if (rr) {
+      const not = prompt('Ne değişsin? (Claude bu notla senaryoyu düzeltip yeniden kaydeder)');
+      if (!not || !not.trim()) return;
+      try { await api('/rehber/reddet', { method: 'POST', body: JSON.stringify({ klasor: rr.dataset.rehberRed, not }) }); bildir('Reddedildi, not kaydedildi'); ozet = await api('/ozet'); await yenidenAcik(); }
+      catch (er) { bildir(er.message); }
       return;
     }
     const hz = e.target.closest('[data-hizli]');
