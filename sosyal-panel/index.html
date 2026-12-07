@@ -158,6 +158,12 @@ td.sayi, th.sayi { text-align: right; font-variant-numeric: tabular-nums; }
 .dugme:disabled { opacity: .55; cursor: default; }
 .isaretlendi [data-isaretle] { opacity: 1; }
 .liste .oynat-kapak.yatay { flex: 1 0 100%; max-width: 560px; }
+.slot-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.slot { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.slot video { width: 100%; aspect-ratio: 9/16; border-radius: 12px; background: #000; }
+.slot .ust { display: flex; justify-content: space-between; gap: 6px; font-weight: 700; }
+.slot .bos-kutu { aspect-ratio: 9/16; border-radius: 12px; border: 2px dashed rgba(127,127,127,.35); display: grid; place-items: center; text-align: center; padding: 10px; opacity: .7; }
+.slot small { opacity: .75; line-height: 1.3; }
 .liste .oynat-kapak.yatay img { aspect-ratio: 16/9; width: 100%; object-fit: cover; }
 .liste .rehber-satir video { flex: 1 0 100%; max-width: 560px; aspect-ratio: 16/9; border-radius: 12px; background: #000; }
 .hata-yazi { color: #f87171; }
@@ -337,6 +343,38 @@ function bildirimKart() {
   if (bildirimDurum === 'kapali') return `<div class="kart bildirim-kart"><span>🔔 Bot hatası ve onay bekleyen videolar için <b>telefona bildirim</b> al.</span><button class="dugme ana" data-is="bildirim-ac">Bildirimleri aç</button></div>`;
   return '';
 }
+const FORMAT_AD = { M: 'Mantık', Mz: 'Zor mantık', K: 'Farklı olanı bul', A: 'Kelime', B: 'Bilgi yarışması', D: 'Muhasebe', G: 'Gökyüzü', H: 'Hayvan cinsi' };
+// yeni içerik sistemi: bugünün ve yarının slot videoları (bot/gunluk.js); yüklenmemiş olan reddedilebilir
+function slotlarCiz() {
+  const gruplar = (ozet && ozet.slotlar) || [];
+  const zaman = (iso) => { const d = new Date(iso); const bugun = new Date().toDateString() === d.toDateString(); return (bugun ? 'bugün ' : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ') + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); };
+  return gruplar.filter((g) => g.liste.some((x) => x.icerik || x.red.length) || g.ad.startsWith('Yarın')).map((g) => {
+    const kart = (x) => {
+      const ust = `<div class="ust"><span>${x.saat}</span><span>${k(FORMAT_AD[x.format] || x.format || '–')}</span></div>`;
+      const redler = x.red.length ? `<small>Reddedilen: ${x.red.length} · “${k(x.red.at(-1))}”</small>` : '';
+      if (!x.icerik) return `<div class="slot">${ust}<div class="bos-kutu">${x.red.length ? 'Yenisi üretilecek (saat başı)' : 'Henüz üretilmedi (21:00)'}</div>${redler}</div>`;
+      const veri = k(JSON.stringify({ uygulama: x.uygulama, icerik: x.icerik }));
+      const yt = x.youtube || {};
+      const yayinda = x.youtube && (yt.gizlilik === 'public' || (yt.gizlilik === 'zamanli' && Date.parse(yt.tarih) <= Date.now()));
+      const metaYazi = x.meta.length ? x.meta.map((p) => (p === 'instagram' ? 'IG' : 'FB')).join('+') + ' paylaşıldı' : x.metaPlan ? 'IG/FB: ' + zaman(x.metaPlan) : '';
+      let durum, dugme = '';
+      if (yt.gizlilik === 'gizlendi') durum = 'Reddedildi, YouTube’da gizlendi';
+      else if (yayinda) { durum = '<b>Yayında</b>'; dugme = `<a class="dugme kucuk" href="${k(yt.adres)}" target="_blank" rel="noopener">Aç ↗</a>`; }
+      else if (x.youtube) { durum = `<b>✓ ${x.onay ? 'Onaylandı' : 'Otomatik zamanlandı'}</b> · YouTube: ${zaman(yt.tarih)}’te yayınlanacak`; dugme = `<button class="dugme kucuk" data-slot-red='${veri}'>✕ Reddet (yayından çek)</button>`; }
+      else if (x.onay) durum = '⏳ Onaylandı, YouTube’a zamanlanıyor…';
+      else {
+        const oto = Date.parse(x.otomatik) > Date.now() ? 'Yanıt vermezsen ' + zaman(x.otomatik) + '’da otomatik zamanlanır' : 'Yanıt vermezsen saat başı otomatik zamanlanır';
+        durum = `Onay bekliyor · YouTube: ${zaman(x.yayin)}<br>${oto}`;
+        dugme = `<span class="serit"><button class="dugme kucuk ana" data-slot-onay='${veri}'>✓ Onayla</button><button class="dugme kucuk" data-slot-red='${veri}'>✕ Reddet</button></span>`;
+      }
+      return `<div class="slot">${ust}<div class="oynat-kapak" data-video="${API + x.video}"><img src="${API + x.kapak}" alt="" loading="lazy"><span>▶</span></div>
+        <small>${k(x.baslik || '')}</small><small>${durum}${metaYazi ? '<br>' + metaYazi : ''}</small>${redler}${dugme}</div>`;
+    };
+    const bekleyen = g.liste.filter((x) => x.icerik && !x.youtube && !x.onay).length;
+    const hepsi = bekleyen > 1 ? ` <button class="dugme kucuk ana" data-slot-hepsi='${k(JSON.stringify(g.liste.filter((x) => x.icerik && !x.youtube && !x.onay).map((x) => ({ uygulama: x.uygulama, icerik: x.icerik }))))}'>✓ Hepsini onayla (${bekleyen})</button>` : '';
+    return `<h2>${g.ad} <span class="soluk k">${gunYaz(g.tarih)}</span>${hepsi}</h2><div class="kart"><div class="slot-izgara">${g.liste.map(kart).join('')}</div></div>`;
+  }).join('');
+}
 function bugunCiz() {
   if (!ozet) return '<div class="bos">Yükleniyor…</div>';
   if (ozet.hataTam) return `<div class="bos">${k(ozet.hataTam)}</div>`;
@@ -368,6 +406,7 @@ function bugunCiz() {
   return `<div class="olcu-satir">${sayac('YouTube Shorts', o.shorts || 0, 5)}${sayac('Instagram Reels', o.reelsIg || 0, hs)}${sayac('Facebook Reels', o.reelsFb || 0, hs)}${['tiktok', 'reddit'].map((p) => sayac(PLATFORM[p].ad + ' (elle)', o[p] || 0, new Set([...ozet.bugun.gercek.filter((x) => x.platform === p).map((x) => x.uygulama), ...ozet.bekleyenler.filter((b) => b.tur === 'elle' && b.platformlar.includes(p)).map((b) => b.uygulama)]).size)).join('')}
       <div class="kart olcu"><b>${uzunBugun}</b><span>uzun video bugün</span></div></div>
     ${bildirimKart()}
+    ${slotlarCiz()}
     <div class="iki-sutun"><div>
       <h2>Senden beklenenler</h2>${bekleHtml}
       <h2>Uyarılar <span class="soluk k">son 24 saat</span></h2><div class="kart"><ul class="liste">${uyari}</ul></div>
@@ -607,6 +646,32 @@ function baglaOlaylar(g) {
       ro.disabled = true; ro.textContent = 'Başlatılıyor…';
       try { await api('/rehber/onayla', { method: 'POST', body: JSON.stringify({ klasor: ro.dataset.rehberOnay }) }); bildir('Yükleme başladı'); ozet = await api('/ozet'); await yenidenAcik(); }
       catch (er) { ro.disabled = false; ro.textContent = '✓ Onayla, yükle'; bildir(er.message); }
+      return;
+    }
+    const so = e.target.closest('[data-slot-onay]');
+    if (so) {
+      so.disabled = true; so.textContent = 'Zamanlanıyor…';
+      try { await api('/slot/onayla', { method: 'POST', body: so.dataset.slotOnay }); bildir('Onaylandı, YouTube’a zamanlanıyor'); ozet = await api('/ozet'); await yenidenAcik();
+        setTimeout(async () => { try { ozet = await api('/ozet'); } catch (er) { /* sonra */ } await yenidenAcik(); }, 90000); }
+      catch (er) { so.disabled = false; so.textContent = '✓ Onayla'; bildir(er.message); }
+      return;
+    }
+    const sh = e.target.closest('[data-slot-hepsi]');
+    if (sh) {
+      const liste = JSON.parse(sh.dataset.slotHepsi);
+      if (!confirm(liste.length + ' video onaylansın mı? Her biri kendi saatine zamanlanır.')) return;
+      sh.disabled = true;
+      for (const b of liste) { try { await api('/slot/onayla', { method: 'POST', body: JSON.stringify(b) }); } catch (er) { bildir(er.message); } }
+      bildir('Onaylandı, zamanlanıyor'); ozet = await api('/ozet'); await yenidenAcik();
+      setTimeout(async () => { try { ozet = await api('/ozet'); } catch (er) { /* sonra */ } await yenidenAcik(); }, 120000);
+      return;
+    }
+    const sr = e.target.closest('[data-slot-red]');
+    if (sr) {
+      const not = prompt('Bu video yayınlanmasın. Neden? (kısa not; vakit varsa o saat için yenisi üretilir)');
+      if (not === null) return;
+      try { await api('/slot/reddet', { method: 'POST', body: JSON.stringify({ ...JSON.parse(sr.dataset.slotRed), not }) }); bildir('Reddedildi'); ozet = await api('/ozet'); await yenidenAcik(); }
+      catch (er) { bildir(er.message); }
       return;
     }
     const rr = e.target.closest('[data-rehber-red]');
