@@ -71,8 +71,8 @@
     {
       "ad": "Müezzin",
       "ikon": "muezzin/ikon-hd.webp",
-      "bilgi": "Namaz vakitleri, kıble pusulası ve kaza takibi.",
-      "renkler": ["#12A57A", "#1D5C8F"],
+      "bilgi": "Namaz vakitleri, kaza takibi, Kur’an ve kıble pusulası.",
+      "renkler": ["#F28C33", "#1B2C63"],
       "magaza": [
         { "ad": "App Store", "url": "https://apps.apple.com/tr/app/muezzin-prayer-qada-tracker/id6829551945", "durum": "Yayında" },
         { "ad": "Google Play", "url": "https://play.google.com/store/apps/details?id=com.bescript.muezzin", "durum": "Yayında" }
