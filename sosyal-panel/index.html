@@ -105,6 +105,14 @@ td.sayi, th.sayi { text-align: right; font-variant-numeric: tabular-nums; }
 .olcu b { display: block; font-size: 24px; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
 .olcu span { font-size: 13px; color: var(--soluk); }
 .matris td.hucre { text-align: center; }
+.mg-kaynak { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.mg-alt { margin: 14px 0 0; font-size: 15px; }
+.mg-tablo th[colspan] { text-align: center; border-bottom: none; }
+.mg-kutu { padding: 12px 14px; margin-top: 8px; }
+.mg-grafik { width: 100%; height: 150px; display: block; }
+@media (max-width: 640px) { .olcu-satir.mg-olcu { grid-template-columns: repeat(2, 1fr); } }
+.mg-eksen { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.mg-eksen i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 3px 0 6px; }
 .gunluk { font: 12.5px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; max-height: 320px; overflow: auto; padding: 12px; margin: 0; }
 .bos { padding: 24px; text-align: center; color: var(--soluk); }
 .bildirim { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--yazi); color: var(--zemin);
@@ -216,7 +224,7 @@ const PLATFORM = {
   reddit: { ad: 'Reddit', renk: '#ff4500', kisa: 'R' },
 };
 let jeton = localStorage.getItem('sosyal-jeton') || '';
-let veri = null, ig = null, takvim = null, ozet = null, isler = [], isZaman = null;
+let veri = null, ig = null, takvim = null, ozet = null, magaza = null, isler = [], isZaman = null;
 let bildirimDurum = 'bilinmiyor';
 /* adres: #bugun · #takvim · #uygulamalar/<id> · #istatistik (eski #genel, #instagram ve #<uygulama> da çalışır) */
 function rotaOku() {
@@ -280,7 +288,7 @@ async function yukle() {
 function bolumYukle() {
   if (sekme === 'bugun' || sekme === 'istatistik') ozetYukle();
   if (sekme === 'takvim') takvimYukle();
-  if (sekme === 'istatistik') igYukle();
+  if (sekme === 'istatistik') { igYukle(); magazaYukle(); }
 }
 async function ozetYukle(zorla) {
   if (ozet && !zorla) return;
@@ -418,6 +426,94 @@ function bugunCiz() {
 }
 
 // ---------------------------------------------------------------- İstatistik
+// ---------------------------------------------------------------- mağaza istatistikleri (MAGAZA-ISTATISTIK.md)
+async function magazaYukle(zorla) {
+  if (magaza && !zorla) return;
+  try { magaza = await api('/magaza'); } catch (e) { magaza = { hataTam: e.message }; }
+  if (sekme === 'istatistik') ciz();
+}
+const KAYNAK_DURUM = { tamam: ['tamam', 'güncel'], eski: ['uyari', 'son alınan veri'], 'ayar-yok': ['uyari', 'ayar bekliyor'], 'izin-yok': ['hata', 'izin yok'],
+  'kova-yok': ['hata', 'rapor bulunamadı'], hazirlaniyor: ['uyari', 'Apple hazırlıyor'], hata: ['hata', 'hata'] };
+const sayiYaz = (n) => n == null ? '<span class="soluk">–</span>' : Number(n).toLocaleString('tr-TR');
+const kisaGun = (g) => g ? new Date(g + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : '';
+const sonKayit = (l) => (l && l.length ? l[l.length - 1] : null);
+const sonToplam = (l, alan, n) => (l || []).slice(-n).reduce((s, x) => s + (x[alan] || 0), 0);
+function kaynakCip(ad, v) {
+  if (!v) return '';
+  const [sinif, yazi] = KAYNAK_DURUM[v.durum] || ['', v.durum];
+  const gunler = v.uygulamalar ? Object.values(v.uygulamalar).map((l) => sonKayit(l)?.gun).filter(Boolean).sort() : [];
+  const son = gunler.length ? ` · son veri ${kisaGun(gunler[gunler.length - 1])}` : '';
+  return `<span class="cip ${sinif}" title="${k(v.not || '')}">${ad}: ${yazi}${son}</span>`;
+}
+/** Bir uygulamanın gün gün birleşik verisi: Play + iOS (iOS indirme satış raporundan, yoksa analizden). */
+function magazaGunluk(id) {
+  const p = magaza.play?.uygulamalar?.[id] || [], a = magaza.iosAnaliz?.uygulamalar?.[id] || [], s = magaza.iosSatis?.uygulamalar?.[id] || [];
+  const gunler = {};
+  const al = (g) => (gunler[g] ??= { gun: g, pI: null, pS: null, pA: null, pT: null, iI: null, iS: null, iA: null });
+  for (const x of p) Object.assign(al(x.gun), { pI: x.indirme, pS: x.silme, pA: x.aktif, pT: x.toplam });
+  for (const x of a) Object.assign(al(x.gun), { iI: x.indirme ?? null, iS: x.silme ?? null, iA: x.aktif ?? null });
+  for (const x of s) al(x.gun).iI = x.indirme + (x.yeniden || 0);
+  // Kaynaklar farklı günlere kadar gelir: grafik ve 7 gün toplamı, verisi olan kaynakların hepsinin bulunduğu son güne kadar.
+  const sonlar = [p, a.length ? a : s].filter((l) => l.length).map((l) => l[l.length - 1].gun).sort();
+  const sinir = sonlar[0] || '99';
+  return Object.values(gunler).filter((x) => x.gun <= sinir).sort((x, y) => x.gun.localeCompare(y.gun));
+}
+function magazaGrafik(gunluk) {
+  const l = gunluk.slice(-30);
+  if (!l.length) return '<div class="soluk k">Henüz günlük veri yok.</div>';
+  const ind = l.map((x) => (x.pI || 0) + (x.iI || 0)), sil = l.map((x) => (x.pS || 0) + (x.iS || 0));
+  const enc = Math.max(1, ...ind, ...sil), G = 600, Y = 140, orta = 90, w = G / l.length;
+  const cubuk = l.map((x, i) => {
+    const hu = (ind[i] / enc) * (orta - 8), ha = (sil[i] / enc) * (Y - orta - 4);
+    return `<g><title>${kisaGun(x.gun)}: ${ind[i]} indirme, ${sil[i]} silme</title>
+      <rect x="${i * w + 1}" y="${orta - hu}" width="${Math.max(1, w - 2)}" height="${hu}" rx="2" fill="var(--vurgu)"/>
+      <rect x="${i * w + 1}" y="${orta + 1}" width="${Math.max(1, w - 2)}" height="${ha}" rx="2" fill="var(--uyari)"/></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${G} ${Y}" preserveAspectRatio="none" class="mg-grafik" role="img" aria-label="Son ${l.length} gün indirme ve silme">
+    <line x1="0" x2="${G}" y1="${orta + 0.5}" y2="${orta + 0.5}" stroke="var(--cizgi)"/>${cubuk}</svg>
+    <div class="mg-eksen soluk k"><span>${kisaGun(l[0].gun)}</span><span><i style="background:var(--vurgu)"></i>indirme <i style="background:var(--uyari)"></i>silme · en çok ${enc}</span><span>${kisaGun(l[l.length - 1].gun)}</span></div>`;
+}
+function magazaCiz() {
+  if (!magaza) return '<h2>Mağaza</h2><div class="kart bos">Yükleniyor…</div>';
+  if (magaza.hataTam) return `<h2>Mağaza</h2><div class="kart bos">${k(magaza.hataTam)}</div>`;
+  if (!magaza.guncellendi) return `<h2>Mağaza</h2><div class="kart bos">İlk veri toplanıyor${magaza.calisiyor?.length ? '…' : '; birkaç dakika sonra yenile.'}</div>`;
+  const m = magaza.muezzin;
+  const anlik = m && m.active ? `<h3 class="mg-alt">Müezzin · anlık <span class="soluk k">uygulama içi sayaç, ${tarih(m.zaman)}${m.since ? '' : ' · sayaçlı sürüm henüz kimsede açılmadı'}</span></h3>
+    <div class="olcu-satir mg-olcu">
+      <div class="kart olcu"><b>${sayiYaz(m.active.today)}</b><span>bugün aktif · dün ${sayiYaz(m.active.yesterday)}</span></div>
+      <div class="kart olcu"><b>${sayiYaz(m.installs.today)}</b><span>bugün yeni kurulum · dün ${sayiYaz(m.installs.yesterday)}</span></div>
+      <div class="kart olcu"><b>${sayiYaz(m.active.d7)}</b><span>son 7 gün aktif</span></div>
+      <div class="kart olcu"><b>${sayiYaz(m.active.d30)}</b><span>son 30 gün aktif</span></div></div>` : '';
+  const satirlar = magaza.uygulamalar.map((u) => {
+    const g = magazaGunluk(u.id);
+    const sp = [...g].reverse().find((x) => x.pI != null), si = [...g].reverse().find((x) => x.iI != null || x.iS != null || x.iA != null);
+    return { u, g, sp, si,
+      ind: (sp?.pI || 0) + (si?.iI || 0), sil: (sp?.pS || 0) + (si?.iS || 0), akt: (sp?.pA || 0) + (si?.iA || 0),
+      ind7: g.slice(-7).reduce((s, x) => s + (x.pI || 0) + (x.iI || 0), 0), sil7: g.slice(-7).reduce((s, x) => s + (x.pS || 0) + (x.iS || 0), 0) };
+  });
+  const veriVar = satirlar.some((r) => r.g.length);
+  const top = (a) => satirlar.reduce((s, r) => s + r[a], 0);
+  const toplamKullanici = satirlar.reduce((s, r) => s + (r.sp?.pT || 0), 0);
+  const hucre = (p, i) => `<td class="sayi">${sayiYaz(p)}</td><td class="sayi">${sayiYaz(i)}</td>`;
+  return `<h2>Mağaza <span class="soluk k">indirme · silme · aktif cihaz</span> <button class="dugme kucuk" data-magaza-yenile>Yenile</button></h2>
+    <div class="serit mg-kaynak">${kaynakCip('Play', magaza.play)}${kaynakCip('App Store analiz', magaza.iosAnaliz)}${kaynakCip('App Store satış', magaza.iosSatis)}${m ? kaynakCip('Müezzin sayacı', m) : ''}</div>
+    <p class="soluk k bolum-not">Mağazalar veriyi 1–3 gün geriden verir; her uygulamada en son gelen gün gösterilir. Anlık sayı yalnız uygulama içi sayaçtan gelir.${magaza.play?.durum !== 'tamam' && magaza.play?.not ? ' Play: ' + k(magaza.play.not) + '.' : ''}${magaza.iosAnaliz?.durum === 'hazirlaniyor' ? ' App Store: ' + k(magaza.iosAnaliz.not) + '.' : ''}</p>
+    ${anlik}
+    ${veriVar ? `<h3 class="mg-alt">Bütün uygulamalar <span class="soluk k">son gün</span></h3><div class="olcu-satir mg-olcu">
+      <div class="kart olcu"><b>${sayiYaz(top('ind'))}</b><span>indirme · 7 günde ${sayiYaz(top('ind7'))}</span></div>
+      <div class="kart olcu"><b>${sayiYaz(top('sil'))}</b><span>silme · 7 günde ${sayiYaz(top('sil7'))}</span></div>
+      <div class="kart olcu"><b>${sayiYaz(top('akt'))}</b><span>aktif cihaz</span></div>
+      <div class="kart olcu"><b>${sayiYaz(toplamKullanici || null)}</b><span>Play toplam kullanıcı</span></div></div>` : ''}
+    <div class="kart tablo-kap" style="margin-top:12px"><table class="mg-tablo"><thead>
+      <tr><th rowspan="2">Uygulama</th><th class="sayi" colspan="2">İndirme</th><th class="sayi" colspan="2">Silme</th><th class="sayi" colspan="2">Aktif cihaz</th><th class="sayi" rowspan="2">Net (7 gün)</th></tr>
+      <tr><th class="sayi">Play</th><th class="sayi">iOS</th><th class="sayi">Play</th><th class="sayi">iOS</th><th class="sayi">Play</th><th class="sayi">iOS</th></tr></thead><tbody>
+      ${satirlar.map((r) => `<tr><td><a href="#uygulamalar/${k(r.u.id)}">${k(r.u.ad)}</a>${r.sp || r.si ? `<br><small class="soluk">${r.sp ? 'Play ' + kisaGun(r.sp.gun) : ''}${r.sp && r.si ? ' · ' : ''}${r.si ? 'iOS ' + kisaGun(r.si.gun) : ''}</small>` : ''}</td>
+        ${hucre(r.sp?.pI, r.si?.iI)}${hucre(r.sp?.pS, r.si?.iS)}${hucre(r.sp?.pA, r.si?.iA)}
+        <td class="sayi">${r.g.length ? `<b style="color:var(${r.ind7 - r.sil7 >= 0 ? '--vurgu' : '--uyari'})">${r.ind7 - r.sil7 >= 0 ? '+' : ''}${sayiYaz(r.ind7 - r.sil7)}</b>` : sayiYaz(null)}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${veriVar ? satirlar.filter((r) => r.g.length).map((r) => `<details class="kapali"><summary>${k(r.u.ad)} · son 30 gün</summary><div class="kart mg-kutu">${magazaGrafik(r.g)}</div></details>`).join('') : ''}
+    <p class="soluk k">Veri ${tarih(magaza.guncellendi)} toplandı; 6 saatte bir yenilenir${magaza.calisiyor?.includes('hepsi') ? ' (şu an toplanıyor…)' : ''}. Play silme = kaldıran kullanıcı; iOS indirme = ilk + yeniden indirme.</p>`;
+}
 function istatistikCiz() {
   const uzun = ozet && !ozet.hataTam ? ozet.uzun.slice().reverse() : [];
   const stok = ozet && !ozet.hataTam ? ozet.stok : [];
@@ -432,7 +528,7 @@ function istatistikCiz() {
       <tr>${sayim.map((g) => `<td class="sayi">${g[p] || '<span class="soluk">0</span>'}</td>`).join('')}</tr></tbody></table></div>
     <div class="kart"><ul class="liste">${liste.map((x) => `<li><span class="ik">${plIkon(x.platform)}</span><span class="gov">${k(x.baslik)}<small>${tarih(x.t)}${videoTarih(x.icerik)}</small></span><span class="sag">${x.cevap ? `<button class="dugme kucuk ana" data-kopyala="${k(x.cevap)}" title="Cevabı TikTok'ta yorum olarak yapıştır">Cevabı kopyala</button>` : ''}${x.adres ? `<a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a>` : ''}<button class="dugme kucuk" data-sil='${k(JSON.stringify({ uygulama: x.uygulama, icerik: x.icerik, tarih: x.t }))}'>Geri al</button></span></li>`).join('') || `<li class="bos-satir">Son 7 günde ${PLATFORM[p].ad} paylaşımı işaretlenmemiş</li>`}</ul></div>`;
   }).join('');
-  return elleHtml + `<h2>YouTube uzun videolar</h2><div class="kart"><ul class="liste">${uzun.map((x) => `<li><span class="ik">🎬</span><span class="gov">${k(x.baslik)}<small>${tarih(x.t)} · ${x.durum === 'zamanlandi' ? 'zamanlandı' : x.durum === 'yayinda' ? 'yayında' : k(x.durum)}</small></span>${x.adres ? `<span class="sag"><a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a></span>` : ''}</li>`).join('') || '<li class="bos-satir">Son 6 gün içinde uzun video yok</li>'}</ul></div>
+  return magazaCiz() + elleHtml + `<h2>YouTube uzun videolar</h2><div class="kart"><ul class="liste">${uzun.map((x) => `<li><span class="ik">🎬</span><span class="gov">${k(x.baslik)}<small>${tarih(x.t)} · ${x.durum === 'zamanlandi' ? 'zamanlandı' : x.durum === 'yayinda' ? 'yayında' : k(x.durum)}</small></span>${x.adres ? `<span class="sag"><a class="dugme kucuk" href="${k(x.adres)}" target="_blank" rel="noopener">Aç ↗</a></span>` : ''}</li>`).join('') || '<li class="bos-satir">Son 6 gün içinde uzun video yok</li>'}</ul></div>
     <h2>Video stoğu <span class="soluk k">paylaşılmayı bekleyen</span></h2>
     <div class="kart tablo-kap"><table><thead><tr><th>Uygulama</th><th class="sayi">YouTube</th><th class="sayi">Instagram + Facebook</th></tr></thead><tbody>
       ${stok.map((x) => `<tr><td><a href="#uygulamalar/${k(x.uygulama)}">${k(x.ad)}</a></td><td class="sayi">${x.youtube}</td><td class="sayi">${x.instagram ?? '<span class="soluk">–</span>'}</td></tr>`).join('')}
@@ -682,6 +778,7 @@ function baglaOlaylar(g) {
       catch (er) { bildir(er.message); }
       return;
     }
+    if (e.target.closest('[data-magaza-yenile]')) { try { await api('/magaza/yenile', { method: 'POST' }); bildir('Mağaza verisi toplanıyor; birkaç dakika sürer'); } catch (er) { bildir(er.message); } setTimeout(() => magazaYukle(true), 120e3); return magazaYukle(true); }
     const hz = e.target.closest('[data-hizli]');
     if (hz) return hizliPaylas(JSON.parse(hz.dataset.hizli));
     const kop = e.target.closest('[data-kopyala]');
