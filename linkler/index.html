@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BeScript · Uygulamalarımız</title>
-<meta name="description" content="BeScript Yazılım Çözümleri'nin App Store ve Google Play'deki uygulamaları: Koyun İstasyonu, Kelimece, Müezzin, Muhasebe Defterim ve daha fazlası.">
+<meta name="description" content="BeScript Yazılım Çözümleri'nin App Store ve Google Play'deki uygulamaları: Sheep Tycoon, Koyun İstasyonu, Kelimece, Müezzin, Muhasebe Defterim ve daha fazlası.">
 <meta name="theme-color" content="#05070D">
 <link rel="canonical" href="https://bescript.com.tr/linkler/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -87,7 +87,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
    "Yakında" rozetiyle, bağlantısız. ?k=tiktok gibi kaynak Google Play'e referrer (utm_source) olarak geçer. */
 (async () => {
   const kaynak = (new URLSearchParams(location.search).get('k') || 'linkler').replace(/[^\w-]/g, '').slice(0, 30);
-  const BESCRIPT = ['Koyun İstasyonu', 'Kelimece', 'Müezzin', 'Muhasebe Defterim']; // bu sırayla
+  const BESCRIPT = ['Sheep Tycoon', 'Koyun İstasyonu', 'Kelimece', 'Müezzin', 'Muhasebe Defterim']; // bu sırayla
   const kac = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ROZET = {
     'App Store': { sinif: 'as', src: '/assets/badge/app-store-tr.svg', yakinda: '/assets/badge/app-store-yakinda-tr.svg', alt: "App Store'dan İndirin" },

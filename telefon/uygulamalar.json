@@ -89,6 +89,18 @@
         { "ad": "App Store", "url": "https://apps.apple.com/tr/app/sheep-station/id6835718588", "durum": "Yayında" },
         { "ad": "Google Play", "url": "https://play.google.com/store/apps/details?id=com.bescript.surucobani", "durum": "Yayında" }
       ]
+    },
+    {
+      "ad": "Sheep Tycoon",
+      "etiket": "Sheep",
+      "alt": "Çiftlik kurma oyunu",
+      "ikon": "sheeptycoon/ikon-hd.webp",
+      "bilgi": "Çobanını gezdir, yün ve süt topla, çiftliğini 12 haritada büyüt.",
+      "renkler": ["#7BC043", "#F2B33D"],
+      "magaza": [
+        { "ad": "App Store", "durum": "Yakında" },
+        { "ad": "Google Play", "url": "https://play.google.com/store/apps/details?id=com.bescript.sheeptycoon", "durum": "Yayında" }
+      ]
     }
   ]
 }
