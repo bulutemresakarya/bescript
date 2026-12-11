@@ -493,7 +493,6 @@ function magazaCiz() {
   });
   const veriVar = satirlar.some((r) => r.g.length);
   const top = (a) => satirlar.reduce((s, r) => s + r[a], 0);
-  const toplamKullanici = satirlar.reduce((s, r) => s + (r.sp?.pT || 0), 0);
   const hucre = (p, i) => `<td class="sayi">${sayiYaz(p)}</td><td class="sayi">${sayiYaz(i)}</td>`;
   return `<h2>Mağaza <span class="soluk k">indirme · silme · aktif cihaz</span> <button class="dugme kucuk" data-magaza-yenile>Yenile</button></h2>
     <div class="serit mg-kaynak">${kaynakCip('Play', magaza.play)}${kaynakCip('App Store analiz', magaza.iosAnaliz)}${kaynakCip('App Store satış', magaza.iosSatis)}${m ? kaynakCip('Müezzin sayacı', m) : ''}</div>
@@ -503,7 +502,7 @@ function magazaCiz() {
       <div class="kart olcu"><b>${sayiYaz(top('ind'))}</b><span>indirme · 7 günde ${sayiYaz(top('ind7'))}</span></div>
       <div class="kart olcu"><b>${sayiYaz(top('sil'))}</b><span>silme · 7 günde ${sayiYaz(top('sil7'))}</span></div>
       <div class="kart olcu"><b>${sayiYaz(top('akt'))}</b><span>aktif cihaz</span></div>
-      <div class="kart olcu"><b>${sayiYaz(toplamKullanici || null)}</b><span>Play toplam kullanıcı</span></div></div>` : ''}
+      <div class="kart olcu"><b style="color:var(${top('ind7') - top('sil7') >= 0 ? '--vurgu' : '--uyari'})">${top('ind7') - top('sil7') >= 0 ? '+' : ''}${sayiYaz(top('ind7') - top('sil7'))}</b><span>net değişim · 7 gün</span></div></div>` : ''}
     <div class="kart tablo-kap" style="margin-top:12px"><table class="mg-tablo"><thead>
       <tr><th rowspan="2">Uygulama</th><th class="sayi" colspan="2">İndirme</th><th class="sayi" colspan="2">Silme</th><th class="sayi" colspan="2">Aktif cihaz</th><th class="sayi" rowspan="2">Net (7 gün)</th></tr>
       <tr><th class="sayi">Play</th><th class="sayi">iOS</th><th class="sayi">Play</th><th class="sayi">iOS</th><th class="sayi">Play</th><th class="sayi">iOS</th></tr></thead><tbody>
