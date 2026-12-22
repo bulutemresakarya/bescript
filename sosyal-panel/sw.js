@@ -1,8 +1,8 @@
 /* Sosyal Panel service worker: uygulama kabuğu (sayfa + ikonlar) ağdan, ağ yoksa önbellekten; API istekleri
    (başka köken) hiç önbelleğe alınmaz — çevrimdışı veri sayfanın kendi localStorage kopyasından gelir.
    Bildirim: sunucu/bildirim.js Web Push gönderir → burada gösterilir, dokununca panel açılır. */
-const SURUM = 'sosyal-panel-v1';
-const KABUK = ['./', './manifest.webmanifest', './ikon-192.png', './ikon-512.png', './rozet-96.png'];
+const SURUM = 'sosyal-panel-v2';
+const KABUK = ['./', './stil.css?v=2', './panel.js?v=2', './manifest.webmanifest', './ikon-192.png', './ikon-512.png', './rozet-96.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SURUM).then((c) => c.addAll(KABUK)).then(() => self.skipWaiting()));
