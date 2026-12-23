@@ -64,7 +64,6 @@
       "bilgi": "Harf çemberinden kelime kurduğun Türkçe bulmaca oyunu.",
       "renkler": ["#3E9B2C", "#F4C430"],
       "magaza": [
-        { "ad": "App Store", "durum": "Yakında" },
         { "ad": "Google Play", "url": "https://play.google.com/store/apps/details?id=com.bescript.kelimece", "durum": "Yayında" }
       ]
     },
@@ -95,7 +94,7 @@
       "etiket": "Sheep",
       "alt": "Çiftlik kurma oyunu",
       "ikon": "sheeptycoon/ikon-hd.webp",
-      "bilgi": "Çobanını gezdir, yün ve süt topla, çiftliğini 12 haritada büyüt.",
+      "bilgi": "Çobanını gezdir, yün ve süt topla, çiftliğini farklı haritalarda büyüt.",
       "renkler": ["#7BC043", "#F2B33D"],
       "magaza": [
         { "ad": "App Store", "url": "https://apps.apple.com/tr/app/id6839372059?l=tr", "durum": "Yayında" },
