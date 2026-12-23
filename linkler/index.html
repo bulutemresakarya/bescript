@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BeScript · Uygulamalarımız</title>
-<meta name="description" content="BeScript Yazılım Çözümleri'nin App Store ve Google Play'deki uygulamaları: Sheep Tycoon, Koyun İstasyonu, Kelimece, Müezzin, Muhasebe Defterim ve daha fazlası.">
+<meta name="description" content="BeScript Yazılım Çözümleri'nin App Store ve Google Play'deki uygulamaları: Sheep Tycoon, Koyun İstasyonu, Kelimece, Müezzin, Muhasebe Defterim, Tırdaş, Quadmate ve Bocu Remote.">
 <meta name="theme-color" content="#05070D">
 <link rel="canonical" href="https://bescript.com.tr/linkler/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -66,12 +66,17 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
   <div class="bas">
     <img src="/assets/logo/brand-512.png" alt="BeScript">
     <h1>BeScript</h1>
-    <p>Oyunlar ve günlük hayat uygulamaları</p>
+    <p>Oyunlar, günlük hayat ve iş uygulamaları</p>
   </div>
 
   <h2>Uygulamalarımız</h2>
   <div class="liste" id="liste">
     <noscript><a class="kart" href="/#uygulamalar"><span class="yazi"><span class="ad">Uygulamaların hepsi sitemizde</span></span></a></noscript>
+  </div>
+
+  <div id="diger" hidden>
+    <h2>Geliştirdiğimiz diğer uygulamalar</h2>
+    <div class="liste" id="liste-diger"></div>
   </div>
 
   <div class="alt-bag">
@@ -81,13 +86,14 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
   <footer>© BeScript Yazılım Çözümleri</footer>
 </main>
 <script>
-/* Yalnız BeScript'in kendi uygulamaları (müşteri uygulamaları burada yok; kullanıcı kararı, 5 Ara 2026).
+/* Üstte BeScript'in kendi uygulamaları, altta müşteriler için geliştirilenler (kullanıcı kararı, 23 Ara 2026).
    Ad, ikon, açıklama ve mağaza adresleri sitenin telefon/uygulamalar.json dosyasından gelir.
    Her uygulamada resmî App Store ve Google Play rozetleri doğrudan mağazaya gider; yayında olmayan mağaza
    "Yakında" rozetiyle, bağlantısız. ?k=tiktok gibi kaynak Google Play'e referrer (utm_source) olarak geçer. */
 (async () => {
   const kaynak = (new URLSearchParams(location.search).get('k') || 'linkler').replace(/[^\w-]/g, '').slice(0, 30);
   const BESCRIPT = ['Sheep Tycoon', 'Koyun İstasyonu', 'Kelimece', 'Müezzin', 'Muhasebe Defterim']; // bu sırayla
+  const DIGER = ['Tırdaş', 'Тырдаш', 'Quadmate', 'Bocu Remote'];
   const kac = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const ROZET = {
     'App Store': { sinif: 'as', src: '/assets/badge/app-store-tr.svg', yakinda: '/assets/badge/app-store-yakinda-tr.svg', alt: "App Store'dan İndirin" },
@@ -97,8 +103,7 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
   const liste = document.getElementById('liste');
   try {
     const j = await (await fetch('/telefon/uygulamalar.json', { cache: 'no-cache' })).json();
-    const uyg = BESCRIPT.map((ad) => (j.uygulamalar || j).find((a) => a.ad === ad)).filter(Boolean);
-    liste.innerHTML = uyg.map((a) => {
+    const kartlar = (adlar) => adlar.map((ad) => (j.uygulamalar || j).find((a) => a.ad === ad)).filter(Boolean).map((a) => {
       const rozetler = ['App Store', 'Google Play'].map((ad) => {
         const m = (a.magaza || []).find((x) => x.ad === ad), r = ROZET[ad];
         if (!m) return '';
@@ -110,6 +115,10 @@ footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 2
         <span class="yazi"><span class="ad">${kac(a.ad)}${a.alt ? `<span class="alt">${kac(a.alt)}</span>` : ''}</span><span class="bilgi">${kac(a.bilgi)}</span></span>
         <div class="magazalar">${rozetler}</div></div>`;
     }).join('');
+    liste.innerHTML = kartlar(BESCRIPT);
+    const diger = kartlar(DIGER);
+    document.getElementById('liste-diger').innerHTML = diger;
+    document.getElementById('diger').hidden = !diger;
   } catch (e) {
     liste.innerHTML = '<a class="kart" href="/#uygulamalar"><span class="yazi"><span class="ad">Uygulamaların hepsi sitemizde</span></span></a>';
   }
