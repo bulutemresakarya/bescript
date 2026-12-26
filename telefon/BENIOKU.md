@@ -20,8 +20,7 @@ telefon/
 ```
 
 Ekran görüntüleri (`1.webp`, `2.webp`) artık telefonda kullanılmıyor. Ana sayfadaki
-uygulama kartlarında ise `1.webp` hâlâ gösteriliyor (Tırdaş, Kelimece, Quadmate, Bocu,
-Muhasebe, Koyun, Tırdaş.kz); kartlardaki görüntüyü güncellemek için aynı adla üzerine yükle.
+uygulama kartları da artık ekran görüntüsü göstermiyor (26 Aralık 2026).
 
 ## Yeni uygulama eklemek
 
