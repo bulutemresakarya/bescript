@@ -4,7 +4,7 @@
 const fs = require("fs"), path = require("path"), {execSync} = require("child_process");
 const kok = path.join(__dirname, ".."), alan = "https://bescript.com.tr/";
 // Bilerek dışarıda: ürün panelleri, müşteri taslakları, bağlantı sayfası, henüz duyurulmayan uygulamalar
-const disi = /^(sosyal-panel|web-demo|red-i|linkler|sandboom|dropletmerge|_uret)\//;
+const disi = /^(sosyal-panel|web-demo|red-i|linkler|sandboom|_uret)\//;
 const git = k => execSync("git " + k, {cwd: kok, encoding: "utf8", maxBuffer: 1 << 26});
 
 const tarih = {}; let gun = "";

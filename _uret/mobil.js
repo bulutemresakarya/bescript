@@ -82,7 +82,7 @@ const govde = `<section class="hero" id="ust">
   <div class="wrap">
     <div class="stats" data-reveal>
       <div class="stat"><b data-count="9">9</b><span>uygulama Google Play'de yayında</span></div>
-      <div class="stat"><b data-count="8">8</b><span>uygulama App Store'da yayında</span></div>
+      <div class="stat"><b data-count="9">9</b><span>uygulama App Store'da yayında</span></div>
       <div class="stat"><b class="yazi">Tek kod</b><span>iOS ve Android birlikte</span></div>
       <div class="stat"><b class="yazi">Aynı gün</b><span>yazılı kapsam ve fiyat</span></div>
     </div>
