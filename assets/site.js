@@ -6,6 +6,9 @@
       az = window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       ince = window.matchMedia("(pointer:fine)").matches;
 
+  /* süreli duyurular günü gelince kalkar */
+  document.querySelectorAll("[data-son]").forEach(function(el){ if (new Date() >= new Date(el.dataset.son + "T00:00:00+03:00")) el.remove(); });
+
   /* menü */
   var nav = document.getElementById("nav"), burger = document.getElementById("burger");
   if (nav && burger){

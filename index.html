@@ -59,7 +59,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;o
   background:rgba(8,11,20,.5);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
   transition:background .3s,border-color .3s}
 .nav.scrolled .bar{background:rgba(8,11,20,.82);border-color:var(--line-2)}
-.logo{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Archivo',system-ui,sans-serif;
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;
   font-variation-settings:'wdth' 100,'wght' 720;font-size:19px;letter-spacing:-.01em}
 .logo img{width:32px;height:32px;border-radius:9px;box-shadow:0 6px 18px -4px var(--glow)}
 .links{display:flex;gap:4px}
@@ -99,7 +99,7 @@ section{position:relative;padding:110px 0}
 .kicker{font-family:'IBM Plex Mono',monospace;font-size:12.5px;letter-spacing:.18em;color:var(--brand-l);
   display:inline-flex;align-items:center;gap:12px}
 .kicker::before{content:"";width:26px;height:1.5px;background:var(--brand-l)}
-h2{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 104,'wght' 800;font-size:clamp(34px,4.6vw,58px);
+h2{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 104,'wght' 800;font-size:clamp(34px,4.6vw,58px);
   line-height:1.02;letter-spacing:-.028em;margin-top:18px;text-wrap:balance}
 .sec-head{max-width:760px;margin-bottom:56px}
 .sec-head p{color:var(--soft);font-size:clamp(16.5px,1.4vw,19px);margin-top:18px;max-width:38em}
@@ -132,7 +132,7 @@ h2{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 104
   border:1px solid rgba(92,134,255,.3);background:rgba(0,71,255,.1)}
 .pill i{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:nabiz 2.4s infinite}
 @keyframes nabiz{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
-h1{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 108,'wght' 830;font-size:clamp(46px,6.8vw,92px);
+h1{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 108,'wght' 830;font-size:clamp(46px,6.8vw,92px);
   line-height:.96;letter-spacing:-.035em;margin:0 0 26px}
 h1 .pill{display:flex;width:max-content;max-width:100%;font-weight:400;font-variation-settings:normal;line-height:1.6;margin-bottom:28px}
 h1 .grad{display:block;padding-bottom:.14em;margin-bottom:-.14em;background:linear-gradient(100deg,#fff 0%,#AFC3FF 40%,#4D7BFF 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -165,7 +165,7 @@ h1 .grad{display:block;padding-bottom:.14em;margin-bottom:-.14em;background:line
 .sb svg{height:12px;width:auto;margin-left:5px}
 .home{position:absolute;inset:0;padding:30px 12px 40px;display:flex;flex-direction:column;justify-content:center;transition:transform .55s var(--ease),opacity .45s,filter .45s}
 .home.geri{transform:scale(.9);opacity:.35;filter:blur(3px)}
-.home h5{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 700;font-size:27px;
+.home h5{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 700;font-size:27px;
   color:#fff;text-align:center;letter-spacing:-.01em;margin-bottom:22px}
 .home h5 small{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;font-weight:400;
   color:rgba(255,255,255,.55);margin-bottom:6px}
@@ -185,7 +185,7 @@ h1 .grad{display:block;padding-bottom:.14em;margin-bottom:-.14em;background:line
 .win.acik{opacity:1;transform:scale(1);pointer-events:auto;cursor:pointer}
 .splash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--wfg,#fff);text-align:center;padding:0 26px}
 .splash img{position:static;width:86px;height:86px;border-radius:22px;box-shadow:0 18px 40px -14px rgba(0,0,0,.7)}
-.splash b{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 760;font-size:22px}
+.splash b{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 760;font-size:22px}
 .splash em{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
   padding:5px 11px;border-radius:999px;background:rgba(128,128,128,.2);color:inherit}
 .splash p{text-wrap:balance;font-size:13.5px;opacity:.78;line-height:1.5;max-width:230px}
@@ -203,7 +203,7 @@ h1 .grad{display:block;padding-bottom:.14em;margin-bottom:-.14em;background:line
 .mg svg{width:22px;height:22px;flex:none}
 .mg span{display:flex;flex-direction:column;line-height:1.15}
 .mg small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.55;font-weight:500}
-.mg strong{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 700;font-size:16.5px}
+.mg strong{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 700;font-size:16.5px}
 a.mg:active{transform:scale(.98)}
 .mg-off{background:rgba(255,255,255,.12);color:inherit;box-shadow:none;border:1.5px dashed rgba(128,128,128,.55)}
 .mg-off small{opacity:.8}
@@ -223,7 +223,7 @@ a.mg:active{transform:scale(.98)}
 .bs-ekran{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 26px;color:#fff;
   background:radial-gradient(90% 60% at 0% 0%,rgba(255,255,255,.22),transparent 60%),linear-gradient(170deg,#1C5BFF,#0036C9)}
 .bs-ekran img{position:static;width:54px;height:54px;border-radius:15px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
-.bs-ekran b{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 800;font-size:27px;line-height:1.05;letter-spacing:-.02em}
+.bs-ekran b{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 800;font-size:27px;line-height:1.05;letter-spacing:-.02em}
 .bs-ekran p{font-size:13.5px;color:rgba(255,255,255,.82);line-height:1.5}
 .bs-ekran a{display:flex;align-items:center;justify-content:center;height:46px;border-radius:14px;background:#fff;color:#0036C9;
   font-weight:600;font-size:14.5px;text-decoration:none;margin-top:6px}
@@ -260,7 +260,7 @@ a.mg:active{transform:scale(.98)}
   background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));overflow:hidden}
 .stat{padding:30px 28px;border-right:1px solid var(--line)}
 .stat:last-child{border-right:none}
-.stat b{display:block;font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 108,'wght' 820;font-size:clamp(34px,3.6vw,48px);
+.stat b{display:block;font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 108,'wght' 820;font-size:clamp(34px,3.6vw,48px);
   line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .stat span{display:block;margin-top:10px;font-size:14px;color:var(--muted)}
 .partner{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:26px;color:var(--muted);font-size:14px;flex-wrap:wrap}
@@ -273,7 +273,7 @@ a.mg:active{transform:scale(.98)}
 .card{padding:30px;border:1px solid var(--line);border-radius:24px;
   background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));transition:border-color .3s,transform .4s var(--ease)}
 .card:hover{border-color:rgba(92,134,255,.32);transform:translateY(-4px)}
-.card h3{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 720;font-size:22px;letter-spacing:-.01em;margin:24px 0 10px}
+.card h3{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 720;font-size:22px;letter-spacing:-.01em;margin:24px 0 10px}
 .card p{color:var(--soft);font-size:15.5px;line-height:1.6}
 
 /* ---------------------------------------------------------------- vitrin */
@@ -288,7 +288,7 @@ a.mg:active{transform:scale(.98)}
 .app-text{padding:34px 10px 34px 34px;display:flex;flex-direction:column}
 .app-id{display:flex;align-items:center;gap:14px}
 .app-logo{width:52px;height:52px;border-radius:14px;box-shadow:0 10px 24px -8px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1)}
-.app-id h3{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 800;font-size:26px;letter-spacing:-.015em;line-height:1.1}
+.app-id h3{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 800;font-size:26px;letter-spacing:-.015em;line-height:1.1}
 .app-id span{display:block;margin-top:4px;font-size:14px;font-weight:500;color:rgb(var(--ac))}
 .app-text p{color:var(--soft);font-size:15.5px;margin-top:22px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
@@ -308,7 +308,7 @@ a.badge:hover{transform:translateY(-2px)}
 .app:hover .app-stage .phone{transform:rotate(0) translateY(0)}
 
 .others-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:76px 0 22px;flex-wrap:wrap}
-.others-title h3{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 760;font-size:26px}
+.others-title h3{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 760;font-size:26px}
 .others-title span{color:var(--muted);font-size:14.5px}
 .others{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .mini{padding:22px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.022);
@@ -323,7 +323,7 @@ a.badge:hover{transform:translateY(-2px)}
 .st-test{color:#C4A1FF;background:rgba(167,123,255,.13)}
 .st-yakinda{color:#93A9FF;background:rgba(92,134,255,.13)}
 .st-demo{color:#FBBF77;background:rgba(251,191,119,.1)}
-.mini h4{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 720;font-size:18px;margin-top:18px}
+.mini h4{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 720;font-size:18px;margin-top:18px}
 .mini p{color:var(--muted);font-size:14.5px;margin-top:6px;line-height:1.55}
 .mini .more{margin-top:auto;padding-top:16px}
 
@@ -336,7 +336,7 @@ a.badge:hover{transform:translateY(-2px)}
 .kayan-iz{display:flex;gap:16px;width:max-content;padding:0 16px 0 0}
 .sol{width:300px;flex:none;padding:24px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.022);display:flex;flex-direction:column}
 .card h3 a,.sol h4 a{text-decoration:none}
-.sol h4{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 720;font-size:18px;line-height:1.25}
+.sol h4{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 720;font-size:18px;line-height:1.25}
 .sol p{color:var(--muted);font-size:14.5px;margin-top:10px;line-height:1.55}
 .sol-act{display:flex;gap:8px;margin-top:auto;padding-top:20px}
 .sol-act .btn{flex:1}
@@ -352,19 +352,19 @@ a.badge:hover{transform:translateY(-2px)}
 .step .dot{position:relative;z-index:1;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;
   background:var(--bg-2);border:1px solid var(--line-2)}
 .step .dot i{font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--brand-l)}
-.step h4{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 760;font-size:22px;margin-top:10px}
+.step h4{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 760;font-size:22px;margin-top:10px}
 .step p{color:var(--soft);font-size:16px;margin-top:6px;max-width:30em}
 
 /* ---------------------------------------------------------------- ilkeler */
 .prs{display:grid;grid-template-columns:repeat(2,1fr);gap:30px 56px;margin-top:10px}
 .pr{display:flex;gap:18px}
-.pr h4{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 740;font-size:20px}
+.pr h4{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 100,'wght' 740;font-size:20px}
 .pr p{color:var(--soft);font-size:15.5px;margin-top:6px}
 .marquee{margin-top:90px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;overflow:hidden;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .track{display:flex;width:max-content;gap:28px;animation:kay 38s linear infinite}
-.track span{font-family:'Archivo',system-ui,sans-serif;font-variation-settings:'wdth' 110,'wght' 700;font-size:26px;color:rgba(236,239,246,.55);white-space:nowrap}
-.track i{font-style:normal;color:var(--brand-l);opacity:.7;font-size:16px;align-self:center}
+.track span{font-family:'Archivo','IBM Plex Sans',system-ui,sans-serif;font-variation-settings:'wdth' 110,'wght' 700;font-size:26px;color:rgba(236,239,246,.55);white-space:nowrap}
+.track i{width:8px;height:8px;border-radius:1.5px;background:var(--brand-l);opacity:.7;align-self:center;rotate:45deg}
 @keyframes kay{to{transform:translateX(-50%)}}
 
 /* ---------------------------------------------------------------- iletisim */
@@ -605,7 +605,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;margin-top:120px}
       <div class="app-text">
         <div class="app-id"><img class="app-logo" src="/assets/logo/kelimece.webp" alt="" width="52" height="52" loading="lazy">
           <div><h3>Kelimece</h3><span>Türkçe kelime oyunu</span></div></div>
-        <p>Harf çemberinden kelime kurulan Türkçe bulmaca oyunu, kendi ürünümüz. 1300'den fazla seviye, haftalık lig, internetsiz oyun. 20 Aralık – 2 Ocak arası oyuna girene yılbaşı hediyesi.</p>
+        <p>Harf çemberinden kelime kurulan Türkçe bulmaca oyunu, kendi ürünümüz. 1300'den fazla seviye, haftalık lig, internetsiz oyun.<span data-son="2027-01-03"> 20 Aralık – 2 Ocak arası oyuna girene yılbaşı hediyesi.</span></p>
         <div class="chips"><span>capacitor</span><span>supabase</span><span>admob</span></div>
         <div class="badges"><a class="badge" href="https://play.google.com/store/apps/details?id=com.bescript.kelimece" target="_blank" rel="noopener"><img class="b-google" src="/assets/badge/google-play-tr.png" alt="Google Play'den alın" width="646" height="250"></a></div>
       </div>
@@ -614,7 +614,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;margin-top:120px}
       <div class="app-text">
         <div class="app-id"><img class="app-logo" src="/assets/logo/koyun.webp" alt="" width="52" height="52" loading="lazy">
           <div><h3>Koyun İstasyonu</h3><span>Çiftlik bulmaca oyunu</span></div></div>
-        <p>Çobanları doğru sırayla çıkarıp koyunları renklerine göre topladığın, hem rahatlatan hem düşündüren bir çiftlik bulmacası, kendi oyunumuz. Traktör çoban arabasını ağıla taşır; 300 seviye, destekler ve hesap gerektirmeyen ilerleme. 20 Aralık – 2 Ocak arası oyuna girene yılbaşı hediyesi.</p>
+        <p>Çobanları doğru sırayla çıkarıp koyunları renklerine göre topladığın, hem rahatlatan hem düşündüren bir çiftlik bulmacası, kendi oyunumuz. Traktör çoban arabasını ağıla taşır; 300 seviye, destekler ve hesap gerektirmeyen ilerleme.<span data-son="2027-01-03"> 20 Aralık – 2 Ocak arası oyuna girene yılbaşı hediyesi.</span></p>
         <div class="chips"><span>capacitor</span><span>javascript</span><span>admob</span></div>
         <div class="badges"><a class="badge" href="https://apps.apple.com/tr/app/sheep-station/id6835718588" target="_blank" rel="noopener"><img class="b-apple" src="/assets/badge/app-store-tr.svg" alt="App Store'dan İndirin" width="151" height="40"></a><a class="badge" href="https://play.google.com/store/apps/details?id=com.bescript.surucobani" target="_blank" rel="noopener"><img class="b-google" src="/assets/badge/google-play-tr.png" alt="Google Play'den alın" width="646" height="250"></a></div>
       </div>
@@ -637,7 +637,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;margin-top:120px}
       <h4>TrueMax.ai</h4><p>Emlak için yapay zekâ lead botu: 30.000+ mülk sahibine ulaştı, 2.778 iş birliği onayı.</p>
       <a class="more" href="/truemax-ai/">Demoyu dene</a>
     </article><article class="mini spot" data-reveal>
-      <div class="mini-top"><span class="mini-logo"><span class="mono-logo">▦</span></span><span class="st st-demo">Demo</span></div>
+      <div class="mini-top"><span class="mini-logo"><span class="mono-logo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></svg></span></span><span class="st st-demo">Demo</span></div>
       <h4>Danışman Paneli</h4><p>Gayrimenkul ofisi için canlı performans panosu; 40+ danışmanla sahada çalıştı.</p>
       <a class="more" href="/dashboard/">Demoyu dene</a>
     </article></div>
@@ -649,7 +649,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;margin-top:120px}
     <div class="sec-head" data-reveal>
       <span class="kicker">HAZIR ÇÖZÜMLER</span>
       <h2>Hızlı başlamak için hazır paketler.</h2>
-      <p>Dene, beğen, sipariş ver. Her paket işinize göre özelleştirilir.</p>
+      <p>Deneyin, beğenin, sipariş verin. Her paket işinize göre özelleştirilir.</p>
     </div>
   </div>
   <div class="kayan" id="kayan" data-reveal><div class="kayan-iz"><article class="sol spot">
@@ -712,7 +712,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 40px;margin-top:120px}
     </div>
     <div class="prs"><div class="pr" data-reveal><div class="ic-box sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg></div><div><h4>Kod ve veri sizin</h4><p>Kaynak kod ve veriler teslimde size geçer. Hazır platformlara kilitlenmezsiniz; istediğiniz an başka bir sunucuya taşınır.</p></div></div><div class="pr" data-reveal><div class="ic-box sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></div><div><h4>Hazır şablon değil, özel kod</h4><p>No-code araç kullanmıyoruz. Sistemin her satırını biz yazıyoruz, bu yüzden her şey değiştirilebilir.</p></div></div><div class="pr" data-reveal><div class="ic-box sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><div><h4>Tek muhatap</h4><p>Müşteri İlişkileri proje boyunca sizinle; kime ulaşacağınızı düşünmezsiniz.</p></div></div><div class="pr" data-reveal><div class="ic-box sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 2.1 3.2-.3.8 3.1 2.8 1.6-1.2 3 1.2 3-2.8 1.6-.8 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.8-3.1-2.8-1.6 1.2-3-1.2-3 2.8-1.6.8-3.1 3.2.3z"/><path d="M8.5 12l2.3 2.3 4.7-4.7"/></svg></div><div><h4>Sahada kanıtlanmış</h4><p>Uygulamalarımız mağazalarda yayında, IoT sistemlerimiz gerçek tesislerde çalışıyor.</p></div></div></div>
   </div>
-  <div class="marquee" aria-hidden="true"><div class="track"><span>React Native</span><i>✦</i><span>Expo</span><i>✦</i><span>TypeScript</span><i>✦</i><span>Python</span><i>✦</i><span>FastAPI</span><i>✦</i><span>Node.js</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>Supabase</span><i>✦</i><span>LangChain</span><i>✦</i><span>OpenAI</span><i>✦</i><span>MQTT</span><i>✦</i><span>Capacitor</span><i>✦</i><span>PostGIS</span><i>✦</i><span>Docker</span><i>✦</i><span>React Native</span><i>✦</i><span>Expo</span><i>✦</i><span>TypeScript</span><i>✦</i><span>Python</span><i>✦</i><span>FastAPI</span><i>✦</i><span>Node.js</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>Supabase</span><i>✦</i><span>LangChain</span><i>✦</i><span>OpenAI</span><i>✦</i><span>MQTT</span><i>✦</i><span>Capacitor</span><i>✦</i><span>PostGIS</span><i>✦</i><span>Docker</span><i>✦</i></div></div>
+  <div class="marquee" aria-hidden="true"><div class="track"><span>React Native</span><i></i><span>Expo</span><i></i><span>TypeScript</span><i></i><span>Python</span><i></i><span>FastAPI</span><i></i><span>Node.js</span><i></i><span>PostgreSQL</span><i></i><span>Supabase</span><i></i><span>LangChain</span><i></i><span>OpenAI</span><i></i><span>MQTT</span><i></i><span>Capacitor</span><i></i><span>PostGIS</span><i></i><span>Docker</span><i></i><span>React Native</span><i></i><span>Expo</span><i></i><span>TypeScript</span><i></i><span>Python</span><i></i><span>FastAPI</span><i></i><span>Node.js</span><i></i><span>PostgreSQL</span><i></i><span>Supabase</span><i></i><span>LangChain</span><i></i><span>OpenAI</span><i></i><span>MQTT</span><i></i><span>Capacitor</span><i></i><span>PostGIS</span><i></i><span>Docker</span><i></i></div></div>
 </section>
 
 <section id="iletisim">
