@@ -1,0 +1,6 @@
+/* Site yazı tipleri: yalnız sitede geçen harfler. Archivo 100–118 genişlik, 700–900 kalınlık. Lisans: LISANS-*.txt (OFL 1.1) */
+@font-face{font-family:'Archivo';src:url(/assets/yazi/archivo.woff2) format('woff2');font-weight:700 900;font-stretch:100% 118%;font-display:swap}
+@font-face{font-family:'IBM Plex Sans';src:url(/assets/yazi/plex-sans.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(/assets/yazi/plex-mono-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(/assets/yazi/plex-mono-500.woff2) format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(/assets/yazi/plex-mono-600.woff2) format('woff2');font-weight:600;font-display:swap}

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Telegram İş Botu — Uyurken Çalışan Personel (Demo)</title>
-<meta name="description" content="İstediğiniz kaynağı 7/24 izleyen, koşul sağlanınca Telegram'a bildirim düşüren iş botunun interaktif demosu.">
+<title>Telegram Botu Yaptırma: Takip ve Bildirim | BeScript</title>
+<meta name="description" content="İstediğiniz kaynağı 7/24 izleyen, koşul sağlanınca Telegram'a bildirim düşüren iş botu. Abonelik yok. 15.000 TL'den başlayan fiyat, 5 günde teslim.">
 <link rel="canonical" href="https://bescript.com.tr/cozumler/telegram/">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -15,16 +15,16 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://bescript.com.tr/cozumler/telegram/">
-<meta property="og:title" content="Telegram İş Botu — Uyurken Çalışan Personel (Demo)">
-<meta property="og:description" content="İstediğiniz kaynağı 7/24 izleyen, koşul sağlanınca Telegram'a bildirim düşüren iş botunun interaktif demosu.">
+<meta property="og:title" content="Telegram Botu Yaptırma: Takip ve Bildirim | BeScript">
+<meta property="og:description" content="İstediğiniz kaynağı 7/24 izleyen, koşul sağlanınca Telegram'a bildirim düşüren iş botu. Abonelik yok. 15.000 TL'den başlayan fiyat, 5 günde teslim.">
 <meta property="og:image" content="https://bescript.com.tr/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Telegram İş Botu — Uyurken Çalışan Personel (Demo)">
-<meta name="twitter:description" content="İstediğiniz kaynağı 7/24 izleyen, koşul sağlanınca Telegram'a bildirim düşüren iş botunun interaktif demosu.">
+<meta name="twitter:title" content="Telegram Botu Yaptırma: Takip ve Bildirim | BeScript">
+<meta name="twitter:description" content="İstediğiniz kaynağı 7/24 izleyen, koşul sağlanınca Telegram'a bildirim düşüren iş botu. Abonelik yok. 15.000 TL'den başlayan fiyat, 5 günde teslim.">
 <meta name="twitter:image" content="https://bescript.com.tr/og-image.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/yazi/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/yazi/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/yazi/yazi.css">
 <style>
   :root{
     --bg:#EEF3F8;
@@ -170,7 +170,7 @@
     <div class="value-grid">
       <div class="vcell"><h3>⚡ Saniyeler içinde haber</h3><p>Rakip fiyat düşürdü, yeni ihale çıktı, kritik stok bitti — siz öğrenene kadar fırsat kaçmaz, bot anında bildirir.</p></div>
       <div class="vcell"><h3>👆 Bildirimden aksiyona</h3><p>Mesajın altındaki butonlarla onayla, reddet, ekibe ata — telefonu açıp panele girmeye gerek kalmaz.</p></div>
-      <div class="vcell"><h3>🔧 Kanıtlanmış motor</h3><p>Aynı altyapı kendi iş akışımda aylardır 7/24 çalışıyor: platform ilanlarını anlık yakalayıp Telegram'a düşüren botum hiç iş kaçırmadı.</p></div>
+      <div class="vcell"><h3>🔧 Kanıtlanmış motor</h3><p>Aynı altyapı kendi iş akışımızda aylardır 7/24 çalışıyor: platform ilanlarını anında yakalayıp Telegram'a düşürüyor.</p></div>
     </div>
   </div>
 </section>
@@ -293,6 +293,67 @@ function play(k){
 }
 document.querySelectorAll(".scen").forEach(b=>b.addEventListener("click",()=>play(b.dataset.s)));
 play("fiyat");
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Service",
+   "@id": "https://bescript.com.tr/cozumler/telegram/#hizmet",
+   "name": "Telegram botu geliştirme",
+   "serviceType": "Telegram botu geliştirme",
+   "description": "İstediğiniz kaynağı 7/24 izleyen, koşul sağlanınca Telegram'a bildirim düşüren iş botu. Abonelik yok. 15.000 TL'den başlayan fiyat, 5 günde teslim.",
+   "url": "https://bescript.com.tr/cozumler/telegram/",
+   "provider": {
+    "@type": "ProfessionalService",
+    "@id": "https://bescript.com.tr/#kurum",
+    "name": "BeScript Yazılım Çözümleri",
+    "url": "https://bescript.com.tr/",
+    "telephone": "+90 540 001 05 95",
+    "email": "bescript.yazilim@gmail.com",
+    "image": "https://bescript.com.tr/og-image.png?v=9",
+    "address": {
+     "@type": "PostalAddress",
+     "addressLocality": "Kartepe",
+     "addressRegion": "Kocaeli",
+     "addressCountry": "TR"
+    }
+   },
+   "areaServed": {
+    "@type": "Country",
+    "name": "Türkiye"
+   },
+   "offers": {
+    "@type": "Offer",
+    "url": "https://bescript.com.tr/cozumler/telegram/",
+    "priceCurrency": "TRY",
+    "priceSpecification": {
+     "@type": "PriceSpecification",
+     "minPrice": 15000,
+     "priceCurrency": "TRY"
+    }
+   }
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Ana sayfa",
+     "item": "https://bescript.com.tr/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Telegram botu",
+     "item": "https://bescript.com.tr/cozumler/telegram/"
+    }
+   ]
+  }
+ ]
+}
 </script>
 </body>
 </html>

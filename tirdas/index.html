@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tırdaş — Lojistik Yapay Zeka Asistanı (Demo)</title>
-<meta name="description" content="WhatsApp gruplarındaki serbest metin yük ilanlarını AI ile yapılandırıp mobil pazaryerinde sunan lojistik platformunun interaktif demosu.">
+<title>Tırdaş: Yük İlanlarını Okuyan Yapay Zekâ | BeScript</title>
+<meta name="description" content="WhatsApp gruplarındaki yük ilanlarını yapay zekâ ile okuyup bot ve mobil uygulamada tek havuzda toplayan lojistik platformu. Etkileşimli demoyu gezin.">
 <link rel="canonical" href="https://bescript.com.tr/tirdas/">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -15,16 +15,16 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://bescript.com.tr/tirdas/">
-<meta property="og:title" content="Tırdaş — Lojistik Yapay Zeka Asistanı (Demo)">
-<meta property="og:description" content="WhatsApp gruplarındaki serbest metin yük ilanlarını AI ile yapılandırıp mobil pazaryerinde sunan lojistik platformunun interaktif demosu.">
+<meta property="og:title" content="Tırdaş: Yük İlanlarını Okuyan Yapay Zekâ | BeScript">
+<meta property="og:description" content="WhatsApp gruplarındaki yük ilanlarını yapay zekâ ile okuyup bot ve mobil uygulamada tek havuzda toplayan lojistik platformu. Etkileşimli demoyu gezin.">
 <meta property="og:image" content="https://bescript.com.tr/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Tırdaş — Lojistik Yapay Zeka Asistanı (Demo)">
-<meta name="twitter:description" content="WhatsApp gruplarındaki serbest metin yük ilanlarını AI ile yapılandırıp mobil pazaryerinde sunan lojistik platformunun interaktif demosu.">
+<meta name="twitter:title" content="Tırdaş: Yük İlanlarını Okuyan Yapay Zekâ | BeScript">
+<meta name="twitter:description" content="WhatsApp gruplarındaki yük ilanlarını yapay zekâ ile okuyup bot ve mobil uygulamada tek havuzda toplayan lojistik platformu. Etkileşimli demoyu gezin.">
 <meta name="twitter:image" content="https://bescript.com.tr/og-image.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/yazi/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/yazi/plex-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/yazi/yazi.css">
 <style>
   :root{
     --navy:#071A2F; --navy2:#102C49;
@@ -329,9 +329,9 @@ async function typing(ms=1100){
   $body.appendChild(t);$body.scrollTop=$body.scrollHeight;await wait(ms);t.remove();
 }
 async function intro(){
-  addMsg("sys","NAKLİYE YÜK PAYLAŞIM GRUBU · bot sessizce dinliyor",true);
+  addMsg("sys","NAKLİYE YÜK PAYLAŞIM GRUBU · bot sessizce dinliyor");
   await wait(700);
-  addMsg("grp","istanbul tuzladan ankaraya 25 ton demir profil var tenteli lazım acil yarın sabah yükleme 32bin fiyat 05327764241","Yük Sahibi Hasan");
+  addMsg("grp","istanbul tuzladan ankaraya 25 ton demir profil var tenteli lazım acil yarın sabah yükleme 32bin fiyat 0532 XXX XX XX","Yük Sahibi Hasan");
   await wait(1400);
   addMsg("sys","🤖 AI parse etti → is_load ✓ · ilan #4812 kaydedildi · rota takipçilerine push gitti");
   await wait(900);
@@ -448,6 +448,30 @@ function showScreen(s){
 }
 document.querySelectorAll(".app-tab").forEach(t=>t.addEventListener("click",()=>showScreen(t.dataset.s)));
 showScreen("home");
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Ana sayfa",
+     "item": "https://bescript.com.tr/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Tırdaş",
+     "item": "https://bescript.com.tr/tirdas/"
+    }
+   ]
+  }
+ ]
+}
 </script>
 </body>
 </html>

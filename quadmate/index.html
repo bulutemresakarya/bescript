@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Quadmate — Ürün Demosu</title>
-<meta name="description" content="Quadmate: konum bazlı 'eksik oyuncu bulma' mobil uygulaması. İnteraktif ürün demosu ve mimari özeti." />
+<title>Quadmate: Yakınında Oyun Arkadaşı Bul | BeScript</title>
+<meta name="description" content="Okey, 101, bilardo ve satranç için yakındaki açık masaları haritada gösterip eksik oyuncuyu bulan uygulama. Etkileşimli demoyu tarayıcıda gezin.">
 <link rel="canonical" href="https://bescript.com.tr/quadmate/">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -15,12 +15,12 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://bescript.com.tr/quadmate/">
-<meta property="og:title" content="Quadmate — Ürün Demosu">
-<meta property="og:description" content="Quadmate: konum bazlı 'eksik oyuncu bulma' mobil uygulaması. İnteraktif ürün demosu ve mimari özeti.">
+<meta property="og:title" content="Quadmate: Yakınında Oyun Arkadaşı Bul | BeScript">
+<meta property="og:description" content="Okey, 101, bilardo ve satranç için yakındaki açık masaları haritada gösterip eksik oyuncuyu bulan uygulama. Etkileşimli demoyu tarayıcıda gezin.">
 <meta property="og:image" content="https://bescript.com.tr/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Quadmate — Ürün Demosu">
-<meta name="twitter:description" content="Quadmate: konum bazlı 'eksik oyuncu bulma' mobil uygulaması. İnteraktif ürün demosu ve mimari özeti.">
+<meta name="twitter:title" content="Quadmate: Yakınında Oyun Arkadaşı Bul | BeScript">
+<meta name="twitter:description" content="Okey, 101, bilardo ve satranç için yakındaki açık masaları haritada gösterip eksik oyuncuyu bulan uygulama. Etkileşimli demoyu tarayıcıda gezin.">
 <meta name="twitter:image" content="https://bescript.com.tr/og-image.png">
 <style>
   :root{
@@ -163,7 +163,7 @@
 
   .app-header{padding:6px 18px 12px;flex:none;}
   .app-header .row{display:flex;align-items:center;justify-content:space-between;}
-  .app-header h1{font-size:22px;margin:0;font-weight:700;}
+  .app-header .bas{font-size:22px;margin:0;font-weight:700;}
   .icon-btn{
     width:36px;height:36px;border-radius:50%;background:var(--ink-800);border:1px solid var(--ink-700);
     display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;color:#fff;
@@ -796,7 +796,7 @@
   }
 
   function renderDiscover(){
-    var html = '<div class="app-header"><div class="row"><h1>Keşfet</h1><div class="btn-row">'+
+    var html = '<div class="app-header"><div class="row"><div class="bas" role="heading" aria-level="2">Keşfet</div><div class="btn-row">'+
       '<button class="icon-btn" onclick="App.toast(\'Bildirimler (demo)\')"><ion-icon name="notifications-outline"></ion-icon></button>'+
       '<button class="icon-btn" onclick="App.toggleView()"><ion-icon name="'+(state.discoverView==='list'?'map-outline':'list-outline')+'"></ion-icon></button>'+
       '<button class="icon-btn" onclick="App.openFilters()"><ion-icon name="options-outline"></ion-icon></button>'+
@@ -968,7 +968,7 @@
 
   // ---------------- requests ----------------
   function renderRequests(){
-    var html = '<div class="app-header"><h1>İstekler</h1></div>';
+    var html = '<div class="app-header"><div class="bas" role="heading" aria-level="2">İstekler</div></div>';
     html += '<div class="screen-body">';
     html += '<div class="seg">'+
       '<button class="'+(state.requestsTab==='gelen'?'active':'')+'" onclick="App.setRequestsTab(\'gelen\')">Gelen</button>'+
@@ -1008,7 +1008,7 @@
 
   // ---------------- chats ----------------
   function renderChatList(){
-    var html = '<div class="app-header"><h1>Sohbetler</h1></div>';
+    var html = '<div class="app-header"><div class="bas" role="heading" aria-level="2">Sohbetler</div></div>';
     html += '<div class="screen-body">';
     CHATS.forEach(function(c){
       var last = c.messages[c.messages.length-1];
@@ -1041,7 +1041,7 @@
 
   // ---------------- profile ----------------
   function renderProfile(){
-    var html = '<div class="app-header"><div class="row"><h1>Profil</h1><button class="icon-btn" onclick="App.toast(\'Ayarlar (demo)\')"><ion-icon name="settings-outline"></ion-icon></button></div></div>';
+    var html = '<div class="app-header"><div class="row"><div class="bas" role="heading" aria-level="2">Profil</div><button class="icon-btn" onclick="App.toast(\'Ayarlar (demo)\')"><ion-icon name="settings-outline"></ion-icon></button></div></div>';
     html += '<div class="screen-body">';
     html += '<div class="profile-head">'+initialsAvatar('BE',76)+
       '<h2>Bulut Emre</h2><div class="sub">📍 Kadıköy, İstanbul · Üye: 2025</div></div>';
@@ -1151,5 +1151,29 @@
 <script type="module" src="https://unpkg.com/ionicons@7.4.0/dist/ionicons/ionicons.esm.js"></script>
 <script nomodule src="https://unpkg.com/ionicons@7.4.0/dist/ionicons/ionicons.js"></script>
 
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Ana sayfa",
+     "item": "https://bescript.com.tr/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "Quadmate",
+     "item": "https://bescript.com.tr/quadmate/"
+    }
+   ]
+  }
+ ]
+}
+</script>
 </body>
 </html>

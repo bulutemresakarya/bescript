@@ -1,7 +1,7 @@
 {
-  "name": "BeScript — AI Otomasyon & Backend",
-  "short_name": "bescript",
-  "description": "BeScript — Kartepe/Kocaeli'den AI otomasyon ve backend geliştirme. WhatsApp botları, agentic sistemler, dashboard'lar; canlı sistemler ve interaktif demolar.",
+  "name": "BeScript Yazılım Çözümleri",
+  "short_name": "BeScript",
+  "description": "Kocaeli'de mobil uygulama, yapay zekâ otomasyonu ve IoT yazılımı geliştiren stüdyo.",
   "lang": "tr",
   "dir": "ltr",
   "id": "/",
@@ -9,8 +9,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#EDF0F4",
-  "theme_color": "#0047FF",
+  "background_color": "#05070D",
+  "theme_color": "#05070D",
   "icons": [
     {
       "src": "/favicon.svg",
