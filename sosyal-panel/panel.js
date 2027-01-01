@@ -130,7 +130,7 @@ function govdeCiz(zorla) {
   acik.forEach((a) => { const d = g.querySelector(`details[data-ac="${a}"]`); if (d) d.open = true; });
   rozetCiz();
 }
-const bekleyenSlot = (x) => x.icerik && !x.youtube && !x.onay;
+const bekleyenSlot = (x) => x.icerik && !x.youtube && !x.onay && !x.bekler;
 function rozetCiz() {
   const o = D.ozet && D.ozet.v, a = document.querySelector('nav.menu a[data-b="bugun"]'); if (!o || !a) return;
   const n = o.slotlar.flatMap((g) => g.liste).filter(bekleyenSlot).length + o.bekleyenler.filter((b) => b.tur === 'onay' && b.durum !== 'yukleniyor').length;
@@ -153,6 +153,11 @@ function slotKart(x, adlar, yarin) {
   if (yayinda) { cip = '<span class="cip ok">Yayında</span>'; dugme = `<div class="dgler">${dis(yt.adres, 'YouTube’da aç', 'dg kc')}</div>`; }
   else if (yt) { cip = '<span class="cip zm">Zamanlandı</span>'; dugme = `<div class="dgler"><button class="dg kc teh" data-is="slot-red" data-v="${veri}" data-ad="${k(x.baslik)}">Yayından çek</button></div>`; }
   else if (x.onay) cip = '<span class="cip zm">Yükleniyor</span>';
+  else if (x.bekler) {
+    cip = '<span class="cip">YouTube’da bekliyor</span>';
+    not = '<div class="s" style="margin-top:8px">Shorts akışı dönünce yüklenmek üzere saklanıyor.</div>';
+    dugme = `<div class="dgler"><button class="dg kc" data-is="slot-onay" data-v="${veri}">Yine de yükle</button><button class="dg kc" data-is="slot-red" data-v="${veri}" data-ad="${k(x.baslik)}">Reddet</button></div>`;
+  }
   else {
     cip = '<span class="cip bk">Onay bekliyor</span>';
     const oto = Date.parse(x.otomatik) > Date.now() ? zaman(x.otomatik) + ' olunca' : 'saat başında';
@@ -200,7 +205,7 @@ function satirlar(liste) {
   }
   return c;
 }
-const DURUM = { zamanlandi: ['zm', 'Zamanlandı'], hazir: ['bk', 'Onay bekliyor'], cekilmedi: ['bk', 'Henüz çekilmedi'], kaldirildi: ['', 'Geri çekildi'] };
+const DURUM = { bekler: ['', 'YouTube’da bekler'], zamanlandi: ['zm', 'Zamanlandı'], hazir: ['bk', 'Onay bekliyor'], cekilmedi: ['bk', 'Henüz çekilmedi'], kaldirildi: ['', 'Geri çekildi'] };
 function takvimSatir(x) {
   const baglar = (x.baglar || []).filter((b) => b.adres);
   const [sinif, yazi] = DURUM[x.durum] || [];
@@ -217,7 +222,7 @@ function takvimCiz() {
   };
   const ileri = t.gunler.filter((g) => !g.gecmis), gecmis = t.gunler.filter((g) => g.gecmis && g.gercek.length).reverse();
   const rehber = t.rehberler.filter((r) => !r.yapildi);
-  return `<h2>Önümüzdeki günler</h2><p class="s" style="margin:0">Günün videoları önceki akşam 21:00’de üretilir. Uygun olanı 19:45’te Instagram ve Facebook’a da gider.</p>
+  return `<h2>Önümüzdeki günler</h2><p class="s" style="margin:0">Günün videoları önceki akşam 21:00’de üretilir. Uygun olanı 19:45’te Instagram ve Facebook’a da gider.${t.youtubeDeneme ? ` Shorts akışı kesik olduğu için YouTube’a şimdilik ${t.youtubeDeneme.aralik} günde bir video yükleniyor, ötekiler bekletiliyor.` : ''}</p>
     ${(takvimHepsi ? ileri : ileri.slice(0, 7)).map(gun).join('')}
     ${!takvimHepsi && ileri.length > 7 ? `<button class="dg" style="width:100%;margin-top:10px" data-is="takvim-hepsi">${ileri.length - 7} gün daha göster</button>` : ''}
     ${t.sessiz.length ? `<h2>Video çıkmayan hesaplar</h2><div class="kt">${k(t.sessiz.join(', '))}<div class="s">Haftalık düzende bu uygulamanın video türü kalmadı, Instagram ve Facebook hesabına yeni paylaşım gitmiyor.</div></div>` : ''}
